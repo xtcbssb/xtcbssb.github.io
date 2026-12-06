@@ -3223,7 +3223,8 @@ button, input, select, textarea { touch-action: manipulation; }
  *   这样所有人打开普通链接就自动连你的后端。
  * ============================================================ */
 (function () {
-  var DEFAULT_BACKEND = '';   // ← 在这里填你的 Render 后端地址（不带结尾斜杠）
+  var DEFAULT_BACKEND = 'https://sanguosha-backend.app.workbuddy.host';
+  var DEFAULT_SHARE_CODE = 'RESH73FFX4';
 
   var urlParam = '';
   try {
@@ -3233,6 +3234,7 @@ button, input, select, textarea { touch-action: manipulation; }
 
   window.SGS_CONFIG = {
     BACKEND_URL: urlParam || DEFAULT_BACKEND || '',
+    SHARE_CODE: DEFAULT_SHARE_CODE,
   };
 })();
 
@@ -3785,11 +3787,22 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     return typeof c.BACKEND_URL === 'string' ? c.BACKEND_URL.replace(/\/+$/, '') : '';
   }
 
+  /** 给发往后端的绝对地址补上分享码（WorkBuddy 部署要求每次请求都带）。 */
+  function withShareCode(url) {
+    var c = window.SGS_CONFIG || {};
+    var code = typeof c.SHARE_CODE === 'string' ? c.SHARE_CODE : '';
+    if (!code || typeof url !== 'string') return url;
+    if (!/^https?:\/\//i.test(url) && url.indexOf('/api/') !== 0) return url;
+    var sep = url.indexOf('?') >= 0 ? '&' : '?';
+    return url + sep + 'sharecode=' + encodeURIComponent(code);
+  }
+
   async function api(url, options) {
     const opts = options || {};
     if (backendBase() && typeof url === 'string' && url.charAt(0) === '/') {
       url = backendBase() + url;
     }
+    url = withShareCode(url);
     /** @type {Record<string, string>} */
     const headers = { Accept: 'application/json' };
     if (opts.body) headers['Content-Type'] = 'application/json';
@@ -5177,8 +5190,8 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
   function openGameStream(roomId) {
     closeGameStream();
     const token = readToken();
-    const url = backendBase() + '/api/game/stream?room=' + encodeURIComponent(roomId)
-      + '&token=' + encodeURIComponent(token || '');
+    const url = withShareCode(backendBase() + '/api/game/stream?room=' + encodeURIComponent(roomId)
+      + '&token=' + encodeURIComponent(token || ''));
     const es = new EventSource(url);
     state.eventSource = es;
     es.onmessage = function (ev) {
