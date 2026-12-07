@@ -3807,7 +3807,11 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     const headers = { Accept: 'application/json' };
     if (opts.body) headers['Content-Type'] = 'application/json';
     const token = readToken();
-    if (token) headers.Authorization = 'Bearer ' + token;
+    if (token) {
+      headers.Authorization = 'Bearer ' + token;
+      // WorkBuddy 云网关会覆盖 Authorization 头，另用自定义头携带同一 token。
+      headers['X-SGS-Token'] = token;
+    }
 
     let response;
     try {
