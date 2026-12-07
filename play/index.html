@@ -2541,6 +2541,9 @@ button, input, select, textarea { touch-action: manipulation; }
 .auth-mini-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
 .auth-mini-btn { border: 1px solid var(--line); background: #fff; color: var(--purple-deep); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
 .auth-mini-btn:hover { background: #f7f4ff; border-color: var(--purple); }
+.auth-modal-card .auth-mini-btn { align-self: flex-start; margin-top: 2px; }
+.auth-modal-card .auth-mini-btn:disabled { opacity: .6; cursor: wait; }
+.auth-modal-hint:empty { display: none; }
 
 /* 通用弹窗：找回密码 / 设置 */
 .auth-modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(20, 10, 40, .5); padding: 16px; }
@@ -3155,10 +3158,12 @@ button, input, select, textarea { touch-action: manipulation; }
         <div class="field">
           <label for="fgEmail">注册邮箱</label>
           <input type="text" id="fgEmail" placeholder="注册时填的邮箱" autocomplete="off" maxlength="254">
+          <button type="button" class="auth-mini-btn" id="fgQuestionBtn">查看我的密保问题</button>
+          <p class="auth-modal-hint" id="fgQuestionHint"></p>
         </div>
         <div class="field">
           <label for="fgAnswer">密保答案</label>
-          <input type="text" id="fgAnswer" placeholder="注册时填的密保答案" autocomplete="off" maxlength="80">
+          <input type="text" id="fgAnswer" placeholder="先点上面查看问题，再填答案" autocomplete="off" maxlength="80">
           <p class="auth-modal-hint">老账号没设密保？填段位数字和傻币数（用逗号隔开，如：0,100）</p>
         </div>
         <div class="field">
@@ -4769,11 +4774,46 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     return { answer: s.toLowerCase(), rankTier: undefined, shabi: undefined };
   }
 
+  /** 查询并展示密保问题；只显示问题，不显示答案。 */
+  async function showRecoveryQuestion() {
+    const username = /** @type {HTMLInputElement} */ (el('fgUsername')).value.trim();
+    const email = /** @type {HTMLInputElement} */ (el('fgEmail')).value.trim();
+    const hint = el('fgQuestionHint');
+    const button = el('fgQuestionBtn');
+    setMessage(el('forgotMessage'), '', null);
+    hint.textContent = '';
+    if (!username || !email) {
+      setMessage(el('forgotMessage'), '请先填写账号和注册邮箱，再查看密保问题', 'error');
+      return;
+    }
+    button.disabled = true;
+    try {
+      const data = await api('/api/recover-question', {
+        method: 'POST',
+        body: { username, email },
+      });
+      if (data && data.hasSecurity && data.securityQuestion) {
+        hint.textContent = '你的密保问题：' + data.securityQuestion;
+      } else {
+        hint.textContent = '这个老账号没有设置密保问题。请在答案框填「段位,傻币数」，例如 0,100。';
+      }
+    } catch (err) {
+      setMessage(el('forgotMessage'), err.message || '查询密保问题失败', 'error');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   el('forgotBtn').addEventListener('click', function () {
     el('forgotModal').classList.remove('is-hidden');
     setMessage(el('forgotMessage'), '', null);
+    el('fgQuestionHint').textContent = '';
   });
   el('forgotClose').addEventListener('click', function () { el('forgotModal').classList.add('is-hidden'); });
+  el('fgQuestionBtn').addEventListener('click', showRecoveryQuestion);
+  ['fgUsername', 'fgEmail'].forEach(function (id) {
+    el(id).addEventListener('input', function () { el('fgQuestionHint').textContent = ''; });
+  });
   el('forgotForm').addEventListener('submit', async function (event) {
     event.preventDefault();
     setMessage(el('forgotMessage'), '', null);

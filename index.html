@@ -4,148 +4,48 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>三国傻 · 热梗对战卡牌</title>
-<style>
-:root{--purple:#6d3bff;--ink:#211a2e;--ink-soft:#6c6478;--paper:#f6f4fb;--line:#e5ddf5;--red:#d63a30;--green:#2fa36b}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;line-height:1.7}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:1080px;margin:auto;padding:0 20px}
-header{position:sticky;top:0;z-index:20;background:rgba(246,244,251,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.nav{display:flex;align-items:center;gap:14px;height:68px}
-.logo{height:40px;width:auto}
-.nav-links{display:flex;gap:18px;margin-left:auto;font-size:14px}
-.nav-links a:hover{color:var(--purple)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border-radius:999px;font-weight:700;font-size:14px;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s}
-.btn:hover{transform:translateY(-2px)}
-.btn-primary{background:var(--purple);color:#fff;box-shadow:0 6px 18px rgba(109,59,255,.28)}
-.btn-ghost{background:#fff;color:var(--purple);border:1px solid var(--purple)}
-.hero{padding:70px 0 56px;text-align:center;position:relative;overflow:hidden}
-.hero:before{content:"";position:absolute;left:50%;top:10px;width:620px;height:380px;transform:translateX(-50%);background:radial-gradient(circle,rgba(109,59,255,.14),transparent 70%);pointer-events:none}
-.hero h1{font-size:clamp(38px,7vw,72px);margin:12px 0 6px;letter-spacing:4px}
-.hero .tag{color:var(--purple);font-weight:800;font-size:18px;letter-spacing:2px}
-.hero p{max-width:680px;margin:14px auto 28px;color:var(--ink-soft)}
-.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.sticker{display:inline-block;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:5px 14px;font-weight:800;transform:rotate(-4deg);box-shadow:3px 3px 0 var(--ink)}
-section{padding:54px 0;border-top:1px solid var(--line)}
-h2{font-size:28px;margin:0 0 8px}
-.sub{color:var(--ink-soft);margin:0 0 28px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
-.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 4px 16px rgba(40,20,80,.05)}
-.card h3{margin:0 0 8px;font-size:18px}
-.card p{margin:0;color:var(--ink-soft);font-size:14px}
-.badge{display:inline-block;background:var(--purple);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-bottom:8px}
-.steps{counter-reset:s;display:grid;gap:14px}
-.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px 16px 58px;position:relative}
-.step:before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:16px;width:28px;height:28px;border-radius:50%;background:var(--purple);color:#fff;display:grid;place-items:center;font-weight:800}
-.timeline{border-left:3px solid var(--purple);padding-left:22px;display:grid;gap:20px}
-.timeline div{position:relative}
-.timeline div:before{content:"";position:absolute;left:-29px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--purple)}
-.timeline b{display:block}
-.downloads{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-.dl{background:#fff;border:2px solid var(--line);border-radius:18px;padding:24px;text-align:center}
-.dl h3{margin:6px 0}
-.dl p{color:var(--ink-soft);font-size:13px;min-height:40px}
-.ico{font-size:34px}
-details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}
-summary{cursor:pointer;font-weight:700}
-details p,details li{color:var(--ink-soft);font-size:14px}
-footer{padding:40px 0;text-align:center;color:var(--ink-soft);font-size:13px;border-top:1px solid var(--line)}
-@media(max-width:640px){.nav-links{display:none}.hero{padding:44px 0}}
-</style>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
 <header><div class="wrap nav">
-  <img class="logo" src="logo.png" alt="三国傻">
+  <a href="index.html"><img class="logo" src="logo.png" alt="三国傻"></a>
   <nav class="nav-links">
-    <a href="#about">关于</a><a href="#modes">玩法</a><a href="#guide">教程</a>
-    <a href="#history">历史</a><a href="#download">下载</a><a href="#agreement">协议</a><a href="#dev">开发者</a>
+    <a href="index.html" class="on">首页</a><a href="modes.html">玩法</a><a href="guide.html">教程</a>
+    <a href="history.html">历史</a><a href="download.html">下载</a><a href="agreement.html">协议</a><a href="dev.html">开发者</a>
   </nav>
   <a class="btn btn-primary" href="play/index.html">开玩</a>
 </div></header>
 
-<div class="wrap hero">
-  <div class="sticker">敲诈勒索 · 搞定就撤</div>
+<div class="wrap page" style="text-align:center;padding-top:56px">
+  <div class="section-tag" style="margin-bottom:18px;display:inline-block">敲诈勒索 · 搞定就撤</div>
   <h1>三 国 傻</h1>
-  <div class="tag">热梗在手，对线不怂</div>
-  <p>一款用网络热梗对战的卡牌游戏。玩法类似三国杀，但与三国题材、历史人物没有任何关系。登录就能玩，不用下载客户端。</p>
-  <div class="hero-btns">
+  <p style="color:var(--purple);font-weight:800;font-size:18px;letter-spacing:2px;margin:0">热梗在手，对线不怂</p>
+  <p class="lead" style="max-width:660px;margin:16px auto 22px">一款用网络热梗对战的卡牌游戏。玩法类似三国杀，但与三国题材、历史人物没有任何关系。登录就能玩，不用下载客户端。</p>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
     <a class="btn btn-primary" href="play/index.html">▶ 直接网页开玩</a>
-    <a class="btn btn-ghost" href="#download">⬇ 下载客户端</a>
+    <a class="btn btn-ghost" href="download.html">⬇ 下载客户端</a>
   </div>
 </div>
 
-<section id="about"><div class="wrap">
-  <h2>这游戏是什么</h2>
-  <p class="sub">弹幕贴纸风 · 服务端权威结算 · 真人 + 人机混战</p>
+<div class="wrap" style="padding-bottom:20px">
+  <h2 style="text-align:center">宣传片</h2>
+  <p class="lead" style="text-align:center">先看一眼实机画面再开整</p>
+  <div class="video-box">
+    <video controls preload="metadata" playsinline poster="poster.jpg">
+      <source src="download/三国傻宣传片.mp4" type="video/mp4">
+      你的浏览器不支持 HTML5 视频，请<a href="download/三国傻宣传片.mp4" download>点这里下载宣传片</a>观看。
+    </video>
+  </div>
+  <p style="text-align:center;margin-top:10px"><a href="download/三国傻宣传片.mp4" download>⬇ 下载宣传片</a></p>
+</div>
+
+<div class="wrap page" style="padding-top:24px">
   <div class="grid">
-    <div class="card"><span class="badge">零安装</span><h3>网页直接玩</h3><p>打开网页注册账号就能进大厅，手机和电脑浏览器都能玩，进度跟账号走。</p></div>
-    <div class="card"><span class="badge">热梗卡牌</span><h3>13 张梗牌</h3><p>肘击、闪现、爸爸的雷达、叮咚鸡、妙脆角猫……每回合一张牌，先点目标再出手。</p></div>
-    <div class="card"><span class="badge">多人实时</span><h3>真人 + 人机</h3><p>快速匹配真人优先，凑不齐自动人机补足；也能用组队码和朋友开房。</p></div>
+    <a class="card" href="modes.html"><span class="badge">多模式</span><h3>玩法模式 →</h3><p>1v1v1、3v3、整活镇、死亡大决斗、吃鸡、2v2 闪击战。</p></a>
+    <a class="card" href="guide.html"><span class="badge">新手向</span><h3>新手教程 →</h3><p>三步上手，含卡牌效果与整活镇口诀。</p></a>
+    <a class="card" href="download.html"><span class="badge">零安装</span><h3>下载与开玩 →</h3><p>网页直接玩，也可下载电脑/手机客户端。</p></a>
   </div>
-</div></section>
-
-<section id="modes"><div class="wrap">
-  <h2>玩法模式</h2><p class="sub">总有一款适合你</p>
-  <div class="grid">
-    <div class="card"><h3>⚔️ 1v1v1 猛攻</h3><p>三人混战，各自为战，最后活下来的才是赢家。</p></div>
-    <div class="card"><h3>🛡️ 血战 3v3</h3><p>六人分两阵营，整队淘汰后对方获胜。</p></div>
-    <div class="card"><h3>🏚️ 整活镇大战</h3><p>搜刮、组队、撤离，还能在交易行买卖卡牌。口诀：敲诈勒索，搞定就撤。</p></div>
-    <div class="card"><h3>💀 死亡大决斗 1v1</h3><p>娱乐模式无排位。双方 4 血无技能，翻牌定胜负。</p></div>
-    <div class="card"><h3>🐔 吃鸡大战</h3><p>大乱斗模式，活到最后。</p></div>
-    <div class="card"><h3>⚡ 2v2 闪击战</h3><p>快节奏双人对双人，速战速决。</p></div>
-  </div>
-</div></section>
-
-<section id="guide"><div class="wrap">
-  <h2>新手教程</h2><p class="sub">三步上手，边玩边学</p>
-  <div class="steps">
-    <div class="step"><b>注册登录</b><div>用户名 + 密码注册，也可用邮箱。用户名全服唯一，不能重名。</div></div>
-    <div class="step"><b>进大厅选模式</b><div>点「快速匹配」直接开，或点「创建房间」拿组队码叫朋友。</div></div>
-    <div class="step"><b>出牌</b><div>每回合最多出 1 张牌。攻击牌要先点敌人锁定目标，再点手牌打出；不想出牌就点「结束回合」跳过。</div></div>
-    <div class="step"><b>常用卡牌</b><div>肘击＝2 点伤害；闪现＝免伤一次；爸爸的雷达＝抽 2 弃 1；叮咚鸡＝1 点伤害并眩晕；妙脆角猫＝抽 2 回血 2 弃 1。</div></div>
-    <div class="step"><b>整活镇口诀</b><div>跳过回合摸 3 张牌；打倒对手记得舔包；打出 3 张「跑」就能撤离，手牌和牌堆全带回仓库。</div></div>
-  </div>
-</div></section>
-
-<section id="history"><div class="wrap">
-  <h2>游戏历史</h2><p class="sub">一路更新到今天</p>
-  <div class="timeline">
-    <div><b>2026-11-08</b> 账号系统上线：用户名密码登录、邮箱注册、不能重名、磁盘持久化。</div>
-    <div><b>2026-11 中旬</b> 大厅与在线对战：1v1v1 / 3v3、组队码好友房、服务端权威结算与实时同步。</div>
-    <div><b>2026-11 下旬</b> 角色与卡牌扩充：坤坤解锁、爸爸的雷达 / 叮咚鸡 / 妙脆角猫接入。</div>
-    <div><b>2026-12 初</b> 整活镇大战、交易行、死亡大决斗 1v1；目录重构与局域网便携版。</div>
-    <div><b>2026-12-07</b> 官网改版：主页变介绍站，游戏迁移到 /play；修复登录过期与协议弹窗无法关闭的问题。</div>
-  </div>
-</div></section>
-
-<section id="download"><div class="wrap">
-  <h2>下载与开玩</h2><p class="sub">三种方式，进度都连同一个云端服务器</p>
-  <div class="downloads">
-    <div class="dl"><div class="ico">🌐</div><h3>网页版开玩</h3><p>不用下载，点按钮直接进游戏。推荐。</p><a class="btn btn-primary" href="play/index.html">立即开玩</a></div>
-    <div class="dl"><div class="ico">💻</div><h3>电脑客户端</h3><p>Windows 桌面启动器，双击打开游戏窗口。</p><a class="btn btn-ghost" href="download/三国傻-电脑客户端.exe" download>下载 exe</a></div>
-    <div class="dl"><div class="ico">📱</div><h3>手机客户端</h3><p>安卓安装包，装到手机上随时开一把。</p><a class="btn btn-ghost" href="download/三国傻-手机客户端.apk" download>下载 apk</a></div>
-  </div>
-  <p style="margin-top:22px;text-align:center"><a href="download/三国傻宣传片.mp4" download>📺 下载宣传片</a></p>
-</div></section>
-
-<section id="agreement"><div class="wrap">
-  <h2>用户协议</h2><p class="sub">节选，完整版以游戏内《用户协议》为准</p>
-  <details><summary>一、关于游戏内容的声明</summary>
-    <p>本游戏角色、卡牌、台词、剧情均为虚构创作或基于网络流行梗的二次创作，仅供娱乐，不代表任何真实人物、组织立场。卡图卡名改编自网络梗，本游戏不主张版权。</p>
-    <p>本游戏的版权底线在代码层面与效果层面：程序源码、架构、玩法规则、数值设计、结算效果受保护，禁止抄袭模仿、搭建私服外挂。</p>
-  </details>
-  <details><summary>二、账号规则</summary>
-    <p>注册须提供唯一且不重复的用户名；密码由用户自行保管。禁止买卖、出租、出借、共享账号。未成年人应在监护人同意下使用。</p>
-  </details>
-  <details><summary>三、作品性质与版号</summary>
-    <p>本游戏仅为个人娱乐创作，不以出版、发行或商业运营为目的，不具备游戏版号。若内容涉及侵权，收到通知并核实后将删除相关元素。</p>
-  </details>
-</div></section>
-
-<section id="dev"><div class="wrap">
-  <h2>开发者</h2><p class="sub">一个人写的代码，一群人玩的热梗</p>
-  <div class="card"><h3>开发 &amp; 维护</h3><p>xtcbssb · 独立开发者<br>零第三方依赖的 Node.js 后端 + 纯 HTML/CSS/JS 前端<br>哔哩哔哩：<b style="color:var(--purple)">@小天才不是手表_QAQ</b><br>反馈与联系：xtcbssb@163.com</p></div>
-</div></section>
+</div>
 
 <footer><div class="wrap">© 2026 三国傻 · 个人娱乐作品 · 卡图卡名源自网络梗，不主张版权 · <a href="play/index.html">进入游戏</a></div></footer>
 </body>
