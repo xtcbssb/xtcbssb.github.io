@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>整活镇大战 · 三国傻</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="tzt.css">
+  <link rel="stylesheet" href="market.css">
+</head>
+<body class="tzt-body">
+  <div class="tzt-app">
+    <header class="tzt-head">
+      <span class="tzt-logo">整活镇大战</span>
+      <span class="tzt-sub">搜刮 · 组队 · 撤离（最多 3 人）</span>
+      <span class="tzt-user" id="tztUser"></span>
+    </header>
+
+    <!-- 镇内 / 交易行 标签（交易行仅整活镇模式内可用） -->
+    <div class="tzt-tabs">
+      <button type="button" id="tztTabTown" class="tzt-tab active">镇内</button>
+      <button type="button" id="tztTabMarket" class="tzt-tab">交易行</button>
+      <button type="button" id="tztTabShop" class="tzt-tab">卡牌商店</button>
+    </div>
+
+    <!-- ===== 镇内视图 ===== -->
+    <div id="tztTownView">
+      <!-- 整备视图：仓库 + 个人牌堆 + 难度 + 创建/加入 -->
+      <section id="tztPrep" class="tzt-view">
+        <div class="tzt-panel">
+          <div class="tzt-panel-head">
+            <h2>仓库</h2>
+            <span class="tzt-hint">点卡牌加入个人牌堆，点已选的移除</span>
+          </div>
+          <div id="tztInventory" class="tzt-cardgrid"></div>
+          <p id="tztEmptyInv" class="tzt-empty is-hidden">仓库还是空的。先去镇里搜刮，撤离后卡牌会存进这里。</p>
+        </div>
+        <div class="tzt-panel tzt-loadout-panel">
+          <div class="tzt-panel-head">
+            <h2>个人牌堆 <span id="tztLoadoutCount" class="tzt-count">0 张</span></h2>
+            <button type="button" id="tztClear" class="tzt-btn tzt-btn-ghost">清空</button>
+          </div>
+          <div id="tztLoadout" class="tzt-cardgrid tzt-cardgrid-small"></div>
+          <p class="tzt-hint">开局从个人牌堆抽最多 5 张；每回合开始额外抽 1 张。牌不够就抽不到，不会补公共牌。</p>
+          <div class="tzt-char-row">
+            <span>选择角色：</span>
+            <button type="button" class="tzt-char-btn is-active" id="tztCharLururenjia" data-char="lururenjia">
+              <img src="assets/tutorial/enemy-lurenjia.png" alt="路人甲"><span>路人甲</span>
+            </button>
+            <button type="button" class="tzt-char-btn" id="tztCharKunkun" data-char="kunkun">
+              <img id="tztCharKunkunImg" alt="坤坤"><span>坤坤</span><small id="tztCharKunkunLock" class="is-hidden">未解锁</small>
+            </button>
+            <span class="tzt-char-desc" id="tztCharDesc">路人甲：没技能，纯靠手牌硬刚。</span>
+          </div>
+          <div class="tzt-diff-row">
+            <span>难度：</span>
+            <label><input type="radio" name="diff" value="easy" checked> 简单（无门槛 · 包最少）</label>
+            <label><input type="radio" name="diff" value="normal"> 基础（牌堆价值≥100 · 包中等）</label>
+            <label><input type="radio" name="diff" value="hard"> 困难（牌堆价值≥200 · 包最肥）</label>
+          </div>
+          <div class="tzt-create-row">
+            <button type="button" id="tztMatchBtn" class="tzt-btn tzt-btn-primary">🎲 随机匹配（最多 3 人）</button>
+          </div>
+          <p class="tzt-hint">纯随机匹配，不能建房。凑不齐真人会自动用人机补足，开局后人机自动出牌。</p>
+        </div>
+      </section>
+
+      <!-- 等待视图：匹配中 -->
+      <section id="tztWait" class="tzt-view is-hidden">
+        <div class="tzt-panel">
+          <h2>⏳ 正在匹配…</h2>
+          <p class="tzt-hint">正在为你寻找对手，凑满 3 人或超时后自动用人机补足开局。</p>
+          <div id="tztWaitPlayers" class="tzt-wait-players"></div>
+          <button type="button" id="tztCancelMatch" class="tzt-btn tzt-btn-ghost">取消匹配</button>
+        </div>
+      </section>
+
+      <!-- 对局视图：横屏战场（视觉与常规对战一致） -->
+      <section id="tztGame" class="tzt-view is-hidden">
+        <div class="tz-bg-deco"></div>
+        <div class="tz-topbar">
+          <div class="tz-topinfo">
+            <span class="tz-mode-tag">🏚 整活镇</span>
+            <span>回合 <b id="tztTurn">1</b>/<b id="tztTurnMax">20</b></span>
+            <span>难度 <b id="tztDiff">基础</b></span>
+            <span>轮到 <b id="tztTurnPlayer">—</b></span>
+            <span class="tz-runs">「跑」<b id="tztRuns">0</b>/<b id="tztRunsNeed">3</b></span>
+          </div>
+          <button type="button" id="tztLeave" class="tz-btn tz-btn-ghost">放弃本局</button>
+        </div>
+
+        <!-- 战场：玩家卡（带立绘） + 中央牌堆 + 小兵 -->
+        <div class="tz-arena">
+          <div class="tz-players" id="tztPlayers"></div>
+          <div class="tz-center">
+            <div class="tz-deck">
+              <img src="assets/tutorial/deck-back.png" alt="公共牌堆">
+              <span>公共牌堆 <b id="tztCommunityCount">0</b></span>
+            </div>
+            <div class="tz-minions is-hidden" id="tztMinionWrap">
+              <div class="tz-minion-title">🗡 场上小兵</div>
+              <div id="tztMinionList" class="tz-minion-list"></div>
+            </div>
+          </div>
+          <div class="tz-log-wrap">
+            <h3>战报</h3>
+            <ul id="tztLog" class="tz-log"></ul>
+          </div>
+        </div>
+
+        <!-- 三大区域：判定区 / Buff 区 / 手牌区 -->
+        <div class="tz-zones">
+          <div class="tz-zone tz-zone-judge">
+            <div class="tz-zone-title">⚖ 判定区 <span id="tztJudgeCount">0</span><small>回合结束判定伤害</small></div>
+            <div id="tztJudgeZone" class="tz-zone-cards"></div>
+          </div>
+          <div class="tz-zone tz-zone-buff">
+            <div class="tz-zone-title">🔥 Buff 区 <span id="tztBuffCount">0</span><small>增益效果</small></div>
+            <div id="tztBuffZone" class="tz-zone-cards"></div>
+          </div>
+        </div>
+        <!-- 手牌区 -->
+        <div class="tz-hand-area">
+          <div class="tz-hand-head">
+            <h3>🃏 手牌区 <span id="tztHandCount" class="tz-count">0 张</span></h3>
+            <span class="tz-hint-inline">点卡牌打出（每回合 1 张）</span>
+          </div>
+          <div id="tztHand" class="tz-hand"></div>
+        </div>
+
+        <div class="tz-loot-wrap is-hidden" id="tztLootWrap">
+          <span>💞 场上遗物包：</span>
+          <div id="tztLootBtns" class="tz-loot-btns"></div>
+        </div>
+        <div class="tz-actions">
+          <button type="button" id="tztSkip" class="tz-btn">跳过 · 抽 3 张</button>
+          <button type="button" id="tztKnockout" class="tz-btn tz-btn-ghost">被淘汰</button>
+          <button type="button" id="tztExtract" class="tz-btn tz-btn-primary" disabled>撤离（需 3 张「跑」）</button>
+          <button type="button" id="tztBackPrep" class="tz-btn tz-btn-ghost is-hidden">返回整备</button>
+        </div>
+      </section>
+
+      <!-- 对局结算横幅 -->
+      <div id="tzResult" class="tz-result is-hidden">
+        <div class="tz-result-card">
+          <div class="tz-result-title" id="tzResultTitle">对局结束</div>
+          <div class="tz-result-desc" id="tzResultDesc"></div>
+          <button type="button" class="tz-btn tz-btn-primary" id="tzResultBack">返回整备</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 交易行视图（仅整活镇模式内） ===== -->
+    <div id="tztMarketView" class="is-hidden">
+      <div class="mkt-head">
+        <span class="mkt-sub">交易行专用货币是「傻币」。把卡挂单卖给玩家，或卖给云玩家换傻币</span>
+        <span class="mkt-coins">傻币 <b id="mktShabi">0</b>　金币 <b id="mktCoins">0</b> 🪙</span>
+      </div>
+
+      <!-- 金币兑傻币 -->
+      <section class="mkt-panel mkt-exchange">
+        <div class="mkt-exchange-info">2 金币 = 1 傻币　（金币在对战等玩法中获得）</div>
+        <div class="mkt-exchange-ctrl">
+          <input type="number" id="mktExchangeAmount" min="1" value="1" aria-label="兑换傻币数量">
+          <span>傻币</span>
+          <button type="button" class="mkt-btn" id="mktExchangeBtn">兑换（消耗 <b id="mktExchangeCost">2</b> 金币）</button>
+        </div>
+      </section>
+
+      <!-- 我的仓库 -->
+      <section class="mkt-panel">
+        <div class="mkt-panel-head">
+          <h2>我的仓库</h2>
+          <button type="button" class="mkt-btn mkt-btn-ghost" id="mktRefresh">刷新</button>
+        </div>
+        <div id="mktInventory" class="mkt-grid"></div>
+        <p id="mktEmptyInv" class="mkt-empty is-hidden">仓库是空的。去镇里搜刮并撤离，卡牌会存进这里。</p>
+      </section>
+
+      <!-- 市场挂单 -->
+      <section class="mkt-panel">
+        <div class="mkt-panel-head">
+          <h2>市场挂单 <span class="mkt-count" id="mktListingCount">0</span></h2>
+          <button type="button" class="mkt-btn mkt-btn-ghost" id="mktRefresh2">刷新</button>
+        </div>
+        <div id="mktListings" class="mkt-list"></div>
+        <p id="mktEmptyList" class="mkt-empty is-hidden">市场上暂时没有挂单。</p>
+      </section>
+    </div>
+
+    <!-- ===== 卡牌商店视图 ===== -->
+    <div id="tztShopView" class="is-hidden">
+      <div class="mkt-head">
+        <span class="mkt-sub">用傻币买卡，直接进整活镇仓库（傻币可在交易行用金币兑换）</span>
+        <span class="mkt-coins">傻币 <b id="shopShabi">0</b></span>
+      </div>
+      <section class="mkt-panel">
+        <div class="mkt-panel-head"><h2>🛒 云玩家小商店（高价 · 无限量）</h2></div>
+        <div id="shopCloudList" class="shop-grid"></div>
+      </section>
+      <section class="mkt-panel">
+        <div class="mkt-panel-head">
+          <h2>🎁 每周限定（半价 · 每周限购）</h2>
+          <span class="tzt-hint" id="shopWeekKey"></span>
+        </div>
+        <div id="shopWeeklyList" class="shop-grid"></div>
+      </section>
+    </div>
+
+    <p id="tztMsg" class="form-message" role="alert" aria-live="polite"></p>
+
+    <!-- 云玩家新手教程（整活镇专属） -->
+    <div id="tztTutorial" class="tzt-tutorial is-hidden" role="dialog" aria-modal="true" aria-labelledby="tztTutTitle">
+      <div class="tzt-tut-card">
+        <div class="tzt-tut-head">
+          <span class="tzt-tut-title" id="tztTutTitle">云玩家课堂 · 整活镇生存指南</span>
+          <button type="button" class="tzt-btn tzt-btn-ghost" id="tztTutSkip">跳过</button>
+        </div>
+        <div class="tzt-tut-body">
+          <img class="tzt-tut-teacher" src="assets/tutorial/teacher-yunwanjia.png" alt="云玩家老师">
+          <div class="tzt-tut-bubble" id="tztTutText"></div>
+        </div>
+        <div class="tzt-tut-foot">
+          <span class="tzt-tut-step" id="tztTutStep"></span>
+          <button type="button" class="tzt-btn tzt-btn-primary" id="tztTutNext">下一步</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="config.js"></script>
+  <script src="bgm.js"></script>
+  <script src="tzt.js"></script>
+</body>
+</html>

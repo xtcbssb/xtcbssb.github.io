@@ -1,0 +1,293 @@
+/* 整活镇大战独立页面：沿用三国傻浅色主题变量，独立布局。 */
+.tzt-body { overflow: auto; }
+.tzt-app { max-width: 1100px; margin: 0 auto; padding: 20px 24px 60px; }
+
+.tzt-head { display: flex; align-items: baseline; gap: 14px; padding: 8px 0 18px; border-bottom: 2px solid var(--line); }
+.tzt-logo { font-size: 26px; font-weight: 900; color: var(--purple-deep); }
+.tzt-sub { font-size: 13px; color: var(--ink-soft); }
+.tzt-user { margin-left: auto; font-size: 14px; color: var(--ink-soft); font-weight: 700; }
+
+.tzt-view { margin-top: 18px; }
+.tzt-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin-bottom: 18px; }
+.tzt-panel-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.tzt-panel-head h2 { margin: 0; font-size: 18px; color: var(--ink); }
+.tzt-hint { font-size: 12px; color: var(--ink-soft); }
+.tzt-count { font-size: 12px; color: var(--purple); font-weight: 700; }
+
+.tzt-cardgrid { display: flex; flex-wrap: wrap; gap: 12px; min-height: 60px; }
+.tzt-cardgrid-small .tzt-card { width: 72px; }
+.tzt-card {
+  width: 92px; cursor: pointer; user-select: none;
+  border: 2px solid var(--line); border-radius: 10px; overflow: hidden;
+  background: var(--surface); transition: transform .12s, border-color .12s;
+}
+.tzt-card:hover { transform: translateY(-3px); border-color: var(--purple); }
+.tzt-card img { display: block; width: 100%; height: auto; background: #fff; }
+.tzt-card .tzt-card-name { text-align: center; font-size: 12px; font-weight: 800; padding: 4px 2px; color: var(--ink); }
+.tzt-card .tzt-card-num { display: block; text-align: center; font-size: 11px; color: var(--purple); font-weight: 700; }
+.tzt-card.tzt-selected { border-color: var(--purple); box-shadow: 0 0 0 2px var(--purple) inset; }
+
+.tzt-empty { color: var(--ink-soft); font-size: 14px; padding: 18px 0; }
+
+.tzt-btn {
+  border: 2px solid var(--purple); background: var(--surface); color: var(--purple-deep);
+  border-radius: 10px; padding: 9px 16px; font-size: 14px; font-weight: 800; cursor: pointer;
+  font-family: inherit;
+}
+.tzt-btn:hover { background: #f0ebff; }
+.tzt-btn:disabled { border-color: var(--line); color: var(--ink-soft); cursor: not-allowed; background: #fafafa; }
+.tzt-btn-primary { background: var(--purple); color: #fff; }
+.tzt-btn-primary:hover { background: var(--purple-deep); }
+.tzt-btn-primary:disabled { background: #eceef5; color: var(--ink-soft); }
+.tzt-btn-ghost { border-color: var(--line); color: var(--ink-soft); }
+.tzt-loadout-panel #tztStart { margin-top: 14px; width: 100%; }
+
+.tzt-gamebar { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+.tzt-stats { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; color: var(--ink-soft); }
+.tzt-stats b { color: var(--ink); font-size: 16px; }
+.tzt-stats .tzt-runs { color: var(--pink); font-weight: 800; }
+.tzt-stats .tzt-runs b { color: var(--pink); }
+.tzt-gamebar .tzt-btn { margin-left: auto; }
+
+.tzt-board { display: grid; grid-template-columns: 260px 1fr; gap: 16px; margin-top: 16px; }
+.tzt-board h3 { margin: 0 0 10px; font-size: 15px; color: var(--ink); }
+.tzt-log-wrap, .tzt-hand-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.tzt-log { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow-y: auto; }
+.tzt-log li { font-size: 13px; color: var(--ink-soft); padding: 5px 0; border-bottom: 1px dashed var(--line); }
+.tzt-actions { display: flex; gap: 12px; margin-top: 16px; }
+.tzt-actions .tzt-btn { flex: 1; padding: 12px; font-size: 15px; }
+
+.form-message { min-height: 20px; margin: 12px 0 0; font-size: 13px; color: var(--error); }
+
+@media (max-width: 720px) {
+  .tzt-board { grid-template-columns: 1fr; }
+  .tzt-stats { gap: 10px; font-size: 12px; }
+}
+
+/* 多人房间 / 难度 / 舔包（11-18 更新） */
+.tzt-diff-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 10px 0; font-size: 13px; color: var(--ink); }
+.tzt-diff-row label { cursor: pointer; }
+.tzt-create-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.tzt-create-row input[type=text] { flex: 1; min-width: 160px; padding: 9px 12px; border: 2px solid var(--line); border-radius: 10px; font-size: 14px; font-family: inherit; }
+.tzt-code { font-size: 20px; color: var(--purple-deep); letter-spacing: 1px; background: #f0ebff; padding: 3px 10px; border-radius: 8px; }
+.tzt-wait-players { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.tzt-wait-player { border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; font-weight: 700; }
+.tzt-playerbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tzt-player-chip { border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; font-size: 12px; background: var(--surface); }
+.tzt-player-chip.active { border-color: var(--purple); box-shadow: 0 0 0 2px var(--purple) inset; }
+.tzt-player-chip span { color: var(--ink-soft); margin-left: 4px; }
+.tzt-player-chip b { margin-left: 6px; color: var(--pink); }
+.tzt-loot-wrap { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--pink); border-radius: 10px; font-size: 13px; }
+.tzt-loot-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.tzt-loot-btns .tzt-btn { padding: 5px 10px; font-size: 12px; }
+
+/* 镇内 / 交易行 标签 */
+.tzt-tabs { display: flex; gap: 8px; margin: 14px 0 4px; border-bottom: 2px solid var(--line); }
+.tzt-tab { border: 0; background: transparent; padding: 10px 20px; font-size: 15px; font-weight: 800;
+  color: var(--ink-soft); cursor: pointer; font-family: inherit; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.tzt-tab:hover { color: var(--purple); }
+.tzt-tab.active { color: var(--purple-deep); border-bottom-color: var(--purple); }
+#tztMarketView .mkt-head { padding-top: 16px; border: 0; }
+
+/* 人机玩家标记 */
+.tzt-player-chip.bot { border-style: dashed; }
+.tzt-player-chip i { font-style: normal; font-size: 10px; background: var(--purple); color: #fff; border-radius: 5px; padding: 1px 5px; margin-left: 2px; }
+
+/* 云玩家新手教程（整活镇专属） */
+.tzt-tutorial { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; background: rgba(23,24,43,.55); padding: 20px; }
+.tzt-tut-card { width: min(600px,100%); max-height: 86vh; overflow: auto; background: var(--surface); border: 3px solid var(--purple-deep); border-radius: 16px; padding: 18px 20px; box-shadow: 0 12px 40px rgba(23,24,43,.3); }
+.tzt-tut-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.tzt-tut-title { font-size: 18px; font-weight: 900; color: var(--purple-deep); }
+.tzt-tut-body { display: flex; align-items: flex-start; gap: 12px; }
+.tzt-tut-teacher { flex: 0 0 76px; width: 76px; height: auto; background: #fff; border: 2px solid var(--ink); border-radius: 12px; box-shadow: 3px 3px 0 var(--mint); }
+.tzt-tut-bubble { position: relative; flex: 1; min-width: 0; padding: 14px 16px; background: #fff; border: 2px solid var(--ink); border-radius: 12px; box-shadow: 3px 3px 0 var(--mint); color: var(--ink); font-size: 14px; line-height: 1.7; min-height: 90px; }
+.tzt-tut-bubble b { color: var(--purple-deep); }
+.tzt-tut-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }
+.tzt-tut-step { font-size: 12px; color: var(--ink-soft); }
+@media (max-width: 520px) { .tzt-tut-teacher { flex-basis: 56px; width: 56px; } .tzt-tut-bubble { font-size: 12px; padding: 10px 12px; } }
+
+/* 小兵提示条 */
+.tzt-minion-wrap { margin-top: 8px; padding: 7px 12px; border: 1px dashed var(--pink); border-radius: 10px; font-size: 12px; color: var(--pink); background: #fff8fb; }
+
+/* ==================== 整活镇横屏战场（body.tzt-landscape）====================
+   视觉语言与常规对战 body.game-landscape 一致：深色沉浸战场 + 玩家立绘 + 心形血量
+   + 中央牌堆 + 出牌大卡动画 + 伤害飘字 + 结构化战报。 */
+body.tzt-landscape { overflow: hidden; height: 100vh; background: #161b30;
+  background-image: radial-gradient(circle at 50% -10%, rgba(109,59,255,.22), transparent 62%),
+    radial-gradient(circle at 50% 110%, rgba(0,208,192,.14), transparent 58%); }
+body.tzt-landscape .tzt-head, body.tzt-landscape .tzt-tabs { display: none; }
+#tztGame { margin-top: 0; height: 100vh; display: flex; flex-direction: column; color: #fff; padding: 8px 16px 12px; box-sizing: border-box; }
+#tztGame .tz-bg-deco { position: fixed; inset: 0; pointer-events: none; opacity: .5;
+  background: radial-gradient(circle at 50% 45%, rgba(255,255,255,.04), transparent 60%); }
+
+/* 顶栏 */
+.tz-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; z-index: 1; }
+.tz-topinfo { display: flex; align-items: center; gap: clamp(8px,2vw,22px); font-size: 14px; flex-wrap: wrap; }
+.tz-topinfo b { color: #ffd76a; }
+.tz-mode-tag { background: linear-gradient(135deg,#6d3bff,#a06bff); padding: 4px 12px; border-radius: 999px; font-weight: 800; }
+.tz-runs { color: #7ff0e0; font-weight: 700; }
+.tz-btn { border: 1.5px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fff;
+  border-radius: 999px; padding: 6px 16px; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; transition: .15s; }
+.tz-btn:hover:not(:disabled) { background: rgba(255,255,255,.22); }
+.tz-btn:disabled { opacity: .4; cursor: not-allowed; }
+.tz-btn-primary { background: linear-gradient(135deg,#ff5c8d,#ff8ab3); border-color: #ff8ab3; }
+.tz-btn-primary:hover:not(:disabled) { background: linear-gradient(135deg,#ff709d,#ff9dc0); }
+.tz-btn-ghost { background: transparent; }
+
+/* 战场主体：左玩家 + 中牌堆/小兵 + 右战报 */
+.tz-arena { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center; gap: clamp(8px,2vw,24px); z-index: 1; padding: 6px 0; }
+.tz-players { display: flex; flex-direction: column; align-items: center; gap: clamp(4px,1vh,10px); min-width: 0; }
+.tz-player { position: relative; width: clamp(150px,20vw,230px); padding: 8px 10px 10px; border-radius: 14px;
+  background: rgba(255,255,255,.06); border: 2px solid rgba(255,255,255,.16); text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; transition: transform .2s, box-shadow .2s, border-color .2s; }
+.tz-player.is-you { border-color: #6d3bff; background: rgba(109,59,255,.14); }
+.tz-player.is-turn { border-color: #ffd76a; box-shadow: 0 0 18px rgba(255,215,106,.5); transform: translateY(-4px); }
+.tz-player.is-dead { opacity: .4; filter: grayscale(1); }
+.tz-p-name { font-size: 13px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tz-p-portrait { height: clamp(56px,9vh,92px); width: auto; max-width: 100%; object-fit: contain;
+  border: 1.5px solid rgba(255,255,255,.4); border-radius: 8px; background: rgba(255,255,255,.9); }
+.tz-p-hearts { display: flex; gap: 1px; flex-wrap: wrap; justify-content: center; }
+.tz-heart { width: 16px; height: 16px; }
+.tz-heart.is-empty { opacity: .22; filter: grayscale(1); }
+.tz-p-hpbar { width: 90%; height: 7px; border-radius: 99px; background: rgba(0,0,0,.35); overflow: hidden; }
+.tz-p-hpbar span { display: block; height: 100%; background: linear-gradient(90deg,#ff4d8d,#ff8ab3); transition: width .35s; }
+.tz-p-info { font-size: 11px; color: #d8d8ea; }
+.tz-p-runs { font-size: 11px; color: #7ff0e0; font-weight: 700; }
+.tz-p-tag { font-size: 11px; background: rgba(255,255,255,.18); border-radius: 99px; padding: 1px 8px; }
+
+/* 中央牌堆 + 小兵 */
+.tz-center { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tz-deck { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tz-deck img { width: clamp(60px,8vw,90px); border-radius: 8px; box-shadow: 4px 4px 0 rgba(0,0,0,.4), 8px 8px 0 rgba(0,0,0,.2); }
+.tz-deck span { font-size: 12px; color: #d8d8ea; }
+.tz-deck b { color: #ffd76a; }
+.tz-minions { background: rgba(255,77,141,.12); border: 1px dashed #ff8ab3; border-radius: 12px; padding: 8px 12px; max-width: 200px; }
+.tz-minion-title { font-size: 12px; color: #ff9dc0; font-weight: 800; margin-bottom: 4px; }
+.tz-minion-list { display: flex; flex-direction: column; gap: 3px; }
+.tz-minion { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; }
+.tz-minion-hp { color: #ffd76a; }
+
+/* 战报 */
+.tz-log-wrap { min-width: 0; align-self: stretch; display: flex; flex-direction: column;
+  background: rgba(0,0,0,.28); border-radius: 12px; padding: 10px 12px; border: 1px solid rgba(255,255,255,.1); }
+.tz-log-wrap h3 { margin: 0 0 6px; font-size: 13px; color: #ffd76a; }
+.tz-log { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; font-size: 12px; line-height: 1.6; }
+.tz-log li { color: #cfd0e6; padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+.tz-log li.is-new { color: #7ff0e0; animation: tz-log-in .4s ease; }
+@keyframes tz-log-in { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+
+/* 手牌区 */
+.tz-hand-area { flex: none; z-index: 1; }
+.tz-hand-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+.tz-hand-head h3 { margin: 0; font-size: 14px; color: #fff; }
+.tz-hint-inline { font-size: 11px; color: #aaa; }
+.tz-count { color: #ffd76a; }
+.tz-hand { display: flex; gap: 8px; justify-content: center; align-items: flex-end; flex-wrap: wrap; min-height: 96px; }
+.tz-card { width: clamp(56px,7vw,80px); cursor: pointer; transition: transform .15s, box-shadow .15s;
+  border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+.tz-card:hover { transform: translateY(-10px) scale(1.05); box-shadow: 0 8px 20px rgba(0,0,0,.5); }
+.tz-card img { width: 100%; display: block; }
+.tz-card-name { font-size: 11px; text-align: center; color: #1a1430; padding: 2px 0; font-weight: 800; }
+
+/* 遗物包 + 操作 */
+.tz-loot-wrap { flex: none; text-align: center; font-size: 12px; color: #ffd76a; padding: 4px; z-index: 1; }
+.tz-loot-btns { display: inline-flex; gap: 8px; margin-left: 8px; flex-wrap: wrap; }
+.tz-actions { flex: none; display: flex; gap: 10px; justify-content: center; padding-top: 6px; z-index: 1; flex-wrap: wrap; }
+
+/* 出牌大卡动画 */
+.tz-play-flash { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  pointer-events: none; opacity: 0; z-index: 500; transition: opacity .25s; }
+.tz-play-flash.is-show { opacity: 1; }
+.tz-play-flash-card { background: #fff; border: 3px solid #6d3bff; border-radius: 16px; padding: 14px 20px;
+  text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.5); transform: scale(.7); transition: transform .3s cubic-bezier(.2,1.4,.4,1); }
+.tz-play-flash.is-show .tz-play-flash-card { transform: scale(1); }
+.tz-play-flash-card img { width: clamp(90px,14vw,140px); display: block; margin: 6px auto; }
+.tz-play-flash-who { font-size: 13px; color: #6d3bff; font-weight: 800; }
+.tz-play-flash-name { font-size: 18px; font-weight: 900; color: #1a1430; }
+/* 伤害飘字 */
+.tz-dmg-float { position: fixed; z-index: 501; pointer-events: none; font-size: 26px; font-weight: 900; color: #ff4d6d;
+  text-shadow: 0 2px 6px rgba(0,0,0,.5); animation: tz-dmg-rise 1.1s ease-out forwards; }
+@keyframes tz-dmg-rise { 0% { opacity: 0; transform: translate(-50%,0) scale(.6); }
+  20% { opacity: 1; transform: translate(-50%,-10px) scale(1.1); }
+  100% { opacity: 0; transform: translate(-50%,-56px) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .tz-dmg-float, .tz-log li.is-new { animation: none; } }
+@media (max-width: 720px) { .tz-arena { grid-template-columns: 1fr; grid-template-rows: auto auto auto; }
+  .tz-log-wrap { max-height: 120px; } }
+
+/* 对局结算横幅 */
+.tz-result { position: fixed; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center; background: rgba(10,8,24,.7); }
+.tz-result-card { width: min(420px,92vw); background: #fff; border: 3px solid #6d3bff; border-radius: 18px; padding: 28px 24px; text-align: center; color: #1a1430; box-shadow: 0 16px 50px rgba(0,0,0,.5); }
+.tz-result-title { font-size: 26px; font-weight: 900; color: #6d3bff; margin-bottom: 10px; }
+.tz-result-desc { font-size: 14px; line-height: 1.7; color: #555; margin-bottom: 20px; }
+
+/* 紧凑化：3 名玩家竖排时不挤压手牌区 */
+body.tzt-landscape .tz-arena { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); min-height: 0; }
+body.tzt-landscape .tz-players { justify-content: center; gap: 4px; max-height: 100%; overflow-y: auto; }
+body.tzt-landscape .tz-player { padding: 5px 8px 7px; gap: 1px; }
+body.tzt-landscape .tz-p-portrait { height: clamp(40px,6.5vh,68px); }
+body.tzt-landscape .tz-heart { width: 13px; height: 13px; }
+body.tzt-landscape .tz-p-hpbar { height: 5px; }
+body.tzt-landscape .tz-deck img { width: clamp(48px,6vw,70px); }
+
+/* 小兵卡：立绘显示（路人甲）+ 选目标高亮 */
+.tz-minion { flex-direction: column; align-items: center; gap: 2px; padding: 6px; border-radius: 10px;
+  background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,138,179,.4); min-width: 76px; transition: .15s; }
+.tz-minion-portrait { width: 44px; height: 56px; object-fit: contain; background: #fff; border-radius: 6px; border: 1px solid rgba(255,255,255,.4); }
+.tz-minion-name { font-size: 10px; color: #ff9dc0; font-weight: 800; }
+.tz-minion-hp { font-size: 10px; }
+/* 选目标模式：可点目标呼吸高亮，非目标变暗 */
+body.tz-targeting .tz-player:not(.is-you), body.tz-targeting .tz-minion { cursor: crosshair; animation: tz-target-pulse 1s ease-in-out infinite; }
+body.tz-targeting .tz-player.is-you { opacity: .45; }
+@keyframes tz-target-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,215,106,.5); }
+  50% { box-shadow: 0 0 0 5px rgba(255,215,106,.7); border-color: #ffd76a; } }
+body.tz-targeting .tz-card:not(.is-selected) { opacity: .5; }
+body.tz-targeting .tz-card.is-selected { opacity: 1; border: 3px solid #ffd76a; box-shadow: 0 0 14px #ffd76a; }
+
+/* 手牌防遮挡：单行横向滚动，固定高度，不撑高挤压战场 */
+body.tzt-landscape .tz-hand-area { flex: none; min-height: 112px; max-height: 132px; overflow: hidden; }
+body.tzt-landscape .tz-hand { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; justify-content: flex-start;
+  min-height: 88px; height: 92px; padding: 4px 4px 10px; gap: 6px; scrollbar-width: thin; }
+body.tzt-landscape .tz-hand .tz-card { flex: 0 0 auto; width: clamp(48px,6vw,68px); }
+body.tzt-landscape .tz-hand .tz-card:hover { transform: translateY(-6px) scale(1.04); }
+/* 手牌多时战场区保留足够高度，玩家卡不被压住 */
+body.tzt-landscape .tz-arena { min-height: 210px; flex: 1 1 auto; }
+
+/* 整活镇角色选择 */
+.tzt-char-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.tzt-char-btn { position: relative; display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px;
+  border: 2px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--ink); transition: .15s; }
+.tzt-char-btn img { width: 34px; height: 44px; object-fit: contain; background: #fff; border-radius: 6px; }
+.tzt-char-btn:hover { border-color: var(--purple); }
+.tzt-char-btn.is-active { border-color: var(--purple-deep); box-shadow: 0 0 0 2px var(--purple); }
+.tzt-char-btn.is-locked { opacity: .55; }
+.tzt-char-btn small { position: absolute; top: -8px; right: -6px; background: #ff4d6d; color: #fff; font-size: 9px; border-radius: 8px; padding: 1px 5px; }
+.tzt-char-desc { font-size: 12px; color: var(--ink-soft); }
+
+/* 三大区域：判定区 / Buff 区 */
+.tz-zones { display: flex; gap: 10px; flex: none; z-index: 1; margin: 4px 0; }
+.tz-zone { flex: 1; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 6px 10px; min-height: 52px; }
+.tz-zone-judge { border-color: rgba(255,215,106,.4); }
+.tz-zone-buff { border-color: rgba(255,92,141,.4); }
+.tz-zone-title { font-size: 12px; font-weight: 800; color: #ffd76a; margin-bottom: 4px; }
+.tz-zone-buff .tz-zone-title { color: #ff8ab3; }
+.tz-zone-title small { color: #aaa; font-weight: 400; margin-left: 6px; }
+.tz-zone-cards { display: flex; gap: 6px; flex-wrap: wrap; }
+.tz-zone-card { display: flex; align-items: center; gap: 4px; background: rgba(255,255,255,.1); border-radius: 6px; padding: 3px 6px; font-size: 11px; }
+.tz-zone-card img { width: 22px; height: 30px; object-fit: contain; background: #fff; border-radius: 3px; }
+.tz-zone-card b { color: #ffd76a; }
+.tz-zone-empty { color: #777; font-size: 11px; }
+.tz-p-zones { font-size: 10px; color: #ffd76a; }
+/* 正太对话框 */
+.tz-modal { position: fixed; inset: 0; z-index: 450; display: flex; align-items: center; justify-content: center; background: rgba(10,8,24,.7); }
+.tz-modal-card { background: #fff; border: 3px solid #6d3bff; border-radius: 16px; padding: 20px 22px; width: min(440px,92vw); color: #1a1430; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+.tz-modal-card h3 { margin: 0 0 12px; color: #6d3bff; }
+.tz-modal-card p { margin: 8px 0; font-size: 14px; }
+.tz-modal-card label { display: block; margin: 10px 0 4px; font-size: 13px; font-weight: 700; }
+.tz-modal-card select { padding: 4px 8px; border: 1px solid #ccc; border-radius: 6px; font-family: inherit; font-size: 12px; margin: 2px 0; }
+.tz-discard-opts, .tz-attack-opts { font-size: 12px; color: #555; }
+.tz-modal-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+.tz-modal .tz-btn { color: #1a1430; border-color: #ccc; background: #f0f0f0; }
+.tz-modal .tz-btn-primary { color: #fff; background: linear-gradient(135deg,#6d3bff,#a06bff); border-color: #6d3bff; }
+.sj-partner { font-size: 12px; margin: 6px 0; color: #555; }
+.sj-warn { color: #c0392b !important; font-size: 11px !important; margin: 6px 0 0 !important; }

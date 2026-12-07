@@ -1,0 +1,69 @@
+/* 交易行页面：沿用三国傻浅色主题变量。 */
+.mkt-body { overflow: auto; }
+.mkt-app { max-width: 1040px; margin: 0 auto; padding: 20px 24px 60px; }
+.mkt-head { display: flex; align-items: baseline; gap: 14px; padding: 8px 0 18px; border-bottom: 2px solid var(--line); flex-wrap: wrap; }
+.mkt-logo { font-size: 26px; font-weight: 900; color: var(--purple-deep); }
+.mkt-sub { font-size: 12px; color: var(--ink-soft); }
+.mkt-user { margin-left: auto; font-size: 14px; color: var(--ink-soft); font-weight: 700; }
+.mkt-coins { font-size: 15px; font-weight: 800; color: var(--ink); }
+.mkt-coins b { color: var(--purple); font-size: 18px; }
+
+.mkt-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin-bottom: 18px; }
+.mkt-panel-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.mkt-panel-head h2 { margin: 0; font-size: 18px; color: var(--ink); }
+.mkt-panel-head .mkt-btn { margin-left: auto; }
+.mkt-count { font-size: 12px; color: var(--purple); font-weight: 700; }
+
+.mkt-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+.mkt-card { width: 120px; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.mkt-card img { display: block; width: 100%; height: auto; background: #fff; }
+.mkt-card-body { padding: 8px 10px; }
+.mkt-card-name { text-align: center; font-size: 13px; font-weight: 800; color: var(--ink); }
+.mkt-card-own { text-align: center; font-size: 11px; color: var(--ink-soft); margin: 2px 0 8px; }
+.mkt-price-row { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 6px; }
+.mkt-price-row .p-market { color: var(--purple); font-weight: 700; }
+.mkt-price-row .p-cloud { color: var(--ink-soft); }
+.mkt-card-btns { display: flex; gap: 6px; }
+
+.mkt-btn { border: 2px solid var(--purple); background: var(--surface); color: var(--purple-deep);
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit; flex: 1; }
+.mkt-btn:hover { background: #f0ebff; }
+.mkt-btn:disabled { border-color: var(--line); color: var(--ink-soft); cursor: not-allowed; background: #fafafa; }
+.mkt-btn-cloud { border-color: var(--mint); color: #0a8c80; }
+.mkt-btn-cloud:hover { background: #e6faf8; }
+.mkt-btn-ghost { border-color: var(--line); color: var(--ink-soft); flex: none; }
+
+.mkt-list { display: flex; flex-direction: column; gap: 8px; }
+.mkt-listing { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.mkt-listing img { width: 40px; height: 54px; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 4px; }
+.mkt-listing-info { flex: 1; font-size: 13px; }
+.mkt-listing-info b { color: var(--ink); }
+.mkt-listing-info span { color: var(--ink-soft); }
+.mkt-listing-price { font-weight: 900; color: var(--purple); font-size: 15px; }
+.mkt-listing .mkt-btn { flex: none; }
+.mkt-empty { color: var(--ink-soft); font-size: 14px; padding: 18px 0; }
+.form-message { min-height: 20px; margin: 12px 0 0; font-size: 13px; color: var(--error); }
+
+/* 挂单自主定价输入框 */
+.mkt-price-input { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 11px; color: var(--ink-soft); }
+.mkt-price-input input { width: 100%; min-width: 0; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; font-family: inherit; color: var(--ink); }
+
+/* 金币兑傻币 */
+.mkt-exchange { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.mkt-exchange-info { font-size: 13px; color: var(--ink-soft); }
+.mkt-exchange-info b { color: var(--ink); }
+.mkt-exchange-ctrl { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.mkt-exchange-ctrl input { width: 80px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font-family: inherit; }
+.mkt-exchange-ctrl .mkt-btn { flex: none; }
+
+/* 卡牌商店（云玩家小商店 / 每周限定） */
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(130px,1fr)); gap: 12px; }
+.shop-card { background: var(--surface); border: 2px solid var(--line); border-radius: 12px; overflow: hidden; text-align: center; }
+.shop-card img { width: 100%; display: block; background: #fff; }
+.shop-card-body { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; font-size: 12px; }
+.shop-card-body b { font-size: 13px; }
+.shop-price { color: var(--purple-deep); font-weight: 800; }
+.shop-limit { color: var(--ink-soft); min-height: 14px; }
+.shop-card .mkt-btn { width: 100%; margin-top: 4px; }
+.shop-sale-tag { background: #ff4d8d; color: #fff; font-size: 10px; font-weight: 800; border-radius: 6px; padding: 1px 6px; }
+.shop-orig { color: #999; font-size: 11px; margin-right: 4px; }
