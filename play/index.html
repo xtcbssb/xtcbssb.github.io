@@ -1927,14 +1927,13 @@ body.tut-landscape .card-inner { display: block; }
 #lobbyView > .lobby-heading .lobby-title { font-size: 20px; }
 #lobbyView > .lobby-heading .lobby-sub { margin-top: 2px; }
 /* 卡片放大填满各自列：模式卡纵向撑满、角色卡撑满、动作卡横向铺开。 */
-/* 模式按钮固定高度 + 容器滚动：屏幕再矮也不会把按钮挤出可视区。 */
+/* 模式按钮常驻可见：紧凑网格铺开，不在按钮区内滚动。 */
 #lobbyView .lobby-modes {
-  display: flex; flex-direction: column; gap: 10px;
-  flex: 1 1 0; min-height: 0; overflow-y: auto; padding-right: 4px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px; align-content: start; overflow: visible;
 }
 #lobbyView .lobby-modes .lobby-mode {
-  flex: 0 0 auto; min-height: 74px; max-width: 100%;
-  box-sizing: border-box;
+  min-height: 0; max-width: 100%; padding: 8px 10px; box-sizing: border-box;
 }
 #lobbyView .lobby-chars { display: flex; flex: 1; min-height: 0; }
 #lobbyView .lobby-chars .lobby-char { flex: 1; }
@@ -3120,10 +3119,6 @@ button, input, select, textarea { touch-action: manipulation; }
                 <span class="lobby-action-title">快速匹配</span>
                 <span class="lobby-action-desc">真人 + 人机，人数不足时由人机补足。</span>
               </button>
-              <button type="button" class="lobby-action" id="lobbySolo">
-                <span class="lobby-action-title">立即测试局</span>
-                <span class="lobby-action-desc">单人直接开局，人机马上补足，方便调试。</span>
-              </button>
               <button type="button" class="lobby-action" id="lobbyCreate">
                 <span class="lobby-action-title">创建组队码房间</span>
                 <span class="lobby-action-desc">开个私密房，把 6 位组队码发给好友。</span>
@@ -3289,38 +3284,6 @@ button, input, select, textarea { touch-action: manipulation; }
       </div>
       <ul class="mail-list" id="mailList"></ul>
       <p class="mail-empty is-hidden" id="mailEmpty">暂时没有邮件。</p>
-    </div>
-  </div>
-
-  <!-- 开局前选角色：大厅只选模式，角色在发起对局时再选 -->
-  <div class="mail-modal is-hidden" id="heroModal" role="dialog" aria-modal="true" aria-labelledby="heroTitle">
-    <div class="mail-card">
-      <div class="mail-head">
-        <span class="mail-title" id="heroTitle">选择出战角色</span>
-        <button type="button" class="mail-close" id="heroClose">关闭</button>
-      </div>
-      <p class="admin-note">模式已经选好了，开局前再挑一个角色上场。</p>
-      <div class="lobby-chars" id="heroChoices" style="display:flex;gap:10px;flex-wrap:wrap">
-        <button type="button" class="lobby-char is-active" id="heroLururenjia" data-char="lururenjia">
-          <img class="lobby-char-portrait" id="heroPortrait" alt="路人甲立绘">
-          <span class="lobby-char-meta">
-            <span class="lobby-char-name">路人甲</span>
-            <span class="lobby-char-desc">没技能 · 血量按房主规则</span>
-          </span>
-        </button>
-        <button type="button" class="lobby-char lobby-char-locked" id="heroKunkun" data-char="kunkun">
-          <img class="lobby-char-portrait" id="heroKunkunPortrait" alt="坤坤立绘">
-          <span class="lobby-char-meta">
-            <span class="lobby-char-name">坤坤</span>
-            <span class="lobby-char-desc">ikun · 受伤时抽两张牌</span>
-            <span class="lobby-char-lock" id="heroKunkunLock">未解锁</span>
-          </span>
-        </button>
-      </div>
-      <div class="report-actions">
-        <button type="button" class="soc-btn" id="heroCancel">取消</button>
-        <button type="button" class="soc-btn" id="heroConfirm">确定开局</button>
-      </div>
     </div>
   </div>
 
@@ -3897,7 +3860,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     chatTimer: null,
     reportTarget: null,
     adminRoom: null,
-    // 大厅发起匹配 / 测试局进行中，防重复点击。
+    // 大厅发起匹配进行中，防重复点击。
     matchBusy: false,
   };
 
@@ -6495,36 +6458,6 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     }
   }
 
-  /** 大厅只选模式；点开局后再选角色，确认后才真正发请求。 */
-  let pendingStartAction = '';
-  function askCharacter(action) {
-    if (state.matchBusy) return;
-    pendingStartAction = action;
-    const unlocked = state.unlockedCharacters.indexOf('kunkun') >= 0;
-    if (state.lobbyChar === 'kunkun' && !unlocked) state.lobbyChar = 'lururenjia';
-    el('heroLururenjia').classList.toggle('is-active', state.lobbyChar === 'lururenjia');
-    el('heroKunkun').classList.toggle('is-active', state.lobbyChar === 'kunkun');
-    el('heroKunkun').classList.toggle('lobby-char-locked', !unlocked);
-    el('heroKunkunLock').classList.toggle('is-hidden', unlocked);
-    el('heroPortrait').src = TUT_ASSET + 'enemy-lurenjia.png';
-    el('heroKunkunPortrait').src = CHAR_ASSET + CLIENT_CHARS.kunkun.image;
-    el('heroModal').classList.remove('is-hidden');
-  }
-
-  function closeHeroModal() {
-    el('heroModal').classList.add('is-hidden');
-    pendingStartAction = '';
-  }
-
-  function confirmHero() {
-    const action = pendingStartAction;
-    closeHeroModal();
-    if (action === 'quick') quickMatch();
-    else if (action === 'solo') soloMatch();
-    else if (action === 'create') createRoom();
-    else if (action === 'join') joinRoom();
-  }
-
   /** 大厅发起对局前清掉上次残留归属，避免「已经在队列/房间中」把人卡死。 */
   async function clearStaleMembership() {
     try { await api('/api/game/abandon', { method: 'POST' }); } catch (_e) { /* 幂等，失败也继续 */ }
@@ -6549,34 +6482,6 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       await clearStaleMembership();
       lobby.status.textContent = '';
       setMessage(lobby.message, err.message || '匹配失败', 'error');
-    } finally {
-      state.matchBusy = false;
-    }
-  }
-
-  /** 立即测试局：建私有房并让房主直接开局，服务端立刻补人机，无需等真人。 */
-  async function soloMatch() {
-    if (state.matchBusy || state.loading) return;
-    state.matchBusy = true;
-    setMessage(lobby.message, '', null);
-    lobby.status.textContent = '正在开测试局…';
-    try {
-      await clearStaleMembership();
-      const created = await api('/api/lobby/create', {
-        method: 'POST',
-        body: {
-          mode: state.lobbyMode, characterId: state.lobbyChar,
-          rules: state.lobbyMode === 'battle'
-            ? Object.assign({}, DEFAULT_RULES, { battlePlayers: state.battlePlayers })
-            : DEFAULT_RULES,
-        },
-      });
-      await api('/api/lobby/start', { method: 'POST', body: { code: created.room.code } });
-      enterRoom(created.room);
-    } catch (err) {
-      await clearStaleMembership();
-      lobby.status.textContent = '';
-      setMessage(lobby.message, err.message || '开局失败', 'error');
     } finally {
       state.matchBusy = false;
     }
@@ -7268,28 +7173,10 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     state.lobbyChar = 'kunkun';
     renderLobby();
   });
-  // 先选模式、再选角色：所有开局入口统一先弹角色选择框。
-  lobby.quick.addEventListener('click', function () { askCharacter('quick'); });
-  if (el('lobbySolo')) el('lobbySolo').addEventListener('click', function () { askCharacter('solo'); });
-  lobby.create.addEventListener('click', function () { askCharacter('create'); });
-  lobby.join.addEventListener('click', function () { askCharacter('join'); });
-  el('heroLururenjia').addEventListener('click', function () {
-    state.lobbyChar = 'lururenjia';
-    el('heroLururenjia').classList.add('is-active');
-    el('heroKunkun').classList.remove('is-active');
-  });
-  el('heroKunkun').addEventListener('click', function () {
-    if (state.unlockedCharacters.indexOf('kunkun') < 0) return;
-    state.lobbyChar = 'kunkun';
-    el('heroKunkun').classList.add('is-active');
-    el('heroLururenjia').classList.remove('is-active');
-  });
-  el('heroClose').addEventListener('click', closeHeroModal);
-  el('heroCancel').addEventListener('click', closeHeroModal);
-  el('heroConfirm').addEventListener('click', confirmHero);
-  el('heroModal').addEventListener('click', function (event) {
-    if (event.target === el('heroModal')) closeHeroModal();
-  });
+  // 大厅只选模式；角色在匹配成功进入房间后再选。
+  lobby.quick.addEventListener('click', quickMatch);
+  lobby.create.addEventListener('click', createRoom);
+  lobby.join.addEventListener('click', joinRoom);
   lobby.start.addEventListener('click', startRoom);
   lobby.back.addEventListener('click', async function () { await cancelLobbyIfAny(); showProfile(currentUser); });
   /* 房间事件绑定 */
