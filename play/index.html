@@ -1777,6 +1777,31 @@ body.game-landscape .game-result {
 }
 .room-kick:hover { filter: brightness(1.08); }
 
+/* 等待房内角色选择：路人甲 + 已解锁角色，点一下即切换 */
+.room-char-picker {
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: #fafbff;
+  padding: 10px 12px;
+}
+.room-char-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.room-char-option {
+  display: flex; align-items: center; gap: 8px;
+  min-width: 150px;
+  padding: 6px 10px;
+  font: inherit;
+  text-align: left;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.room-char-option:hover { border-color: var(--purple); }
+.room-char-option.is-active { border-color: var(--purple); background: #faf7ff; box-shadow: 0 0 0 2px rgba(124, 58, 237, .15); }
+.room-char-option img { flex: 0 0 34px; width: 34px; height: 40px; object-fit: contain; border: 1.5px solid var(--ink); border-radius: 6px; }
+.room-char-option-name { font-size: 13px; font-weight: 900; display: block; }
+.room-char-option-desc { font-size: 11px; font-weight: 700; color: var(--ink-soft); display: block; }
+
 /* 规则面板：仅房主可编辑 */
 .room-rules {
   border: 2px solid var(--line);
@@ -3168,6 +3193,12 @@ button, input, select, textarea { touch-action: manipulation; }
             <div class="room-members" id="roomMembers"></div>
           </div>
 
+          <!-- 等待房内选角色：匹配成功进入房间后才出现，开局后自动隐藏 -->
+          <div class="room-section room-char-picker is-hidden" id="roomCharPicker">
+            <span class="room-label">出战角色（开局前可随时更换）</span>
+            <div class="room-char-list" id="roomCharList"></div>
+          </div>
+
           <div class="room-section room-rules" id="roomRules">
             <span class="room-label">本房规则</span>
             <div class="room-rules-host is-hidden" id="roomRulesHost">
@@ -3798,6 +3829,8 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     count: el('roomCount'),
     matchHint: el('roomMatchHint'),
     members: el('roomMembers'),
+    charPicker: el('roomCharPicker'),
+    charList: el('roomCharList'),
     rules: el('roomRules'),
     rulesHost: el('roomRulesHost'),
     startingHand: el('ruleStartingHand'),
@@ -5604,6 +5637,25 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
         seat, snap, isHost, isPrivate);
     }).join('');
 
+    // 角色选择：仅等待阶段显示，死亡大决斗固定无技能角色不显示。
+    const me = players.find(function (p) { return p && p.seat === snap.you; }) || null;
+    const showChars = snap.phase === 'lobby' && snap.mode !== 'duel' && !!me && !me.isBot;
+    room.charPicker.classList.toggle('is-hidden', !showChars);
+    if (showChars) {
+      const unlocked = state.unlockedCharacters || [];
+      const options = [{ id: 'lururenjia', name: '路人甲', desc: '没技能 · 血量按房主规则', img: TUT_ASSET + 'enemy-lurenjia.png' }];
+      if (unlocked.indexOf('kunkun') >= 0) {
+        options.push({ id: 'kunkun', name: '坤坤', desc: CLIENT_CHARS.kunkun.desc, img: CHAR_ASSET + CLIENT_CHARS.kunkun.image });
+      }
+      room.charList.innerHTML = options.map(function (c) {
+        return '<button type="button" class="room-char-option' + (me.characterId === c.id ? ' is-active' : '') + '"'
+          + ' data-room-char="' + c.id + '">'
+          + '<img src="' + c.img + '" alt="">'
+          + '<span><span class="room-char-option-name">' + c.name + '</span>'
+          + '<span class="room-char-option-desc">' + c.desc + '</span></span></button>';
+      }).join('');
+    }
+
     // 规则面板：仅房主可编辑，非房主显示只读摘要。
     const r = snap.rules || DEFAULT_RULES;
     room.startingHand.value = r.startingHand;
@@ -7183,6 +7235,26 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
   room.start.addEventListener('click', startRoom);
   room.leave.addEventListener('click', leaveRoom);
   room.rulesSave.addEventListener('click', saveRoomRules);
+  room.charList.addEventListener('click', async function (ev) {
+    const btn = ev.target.closest('[data-room-char]');
+    if (!btn || btn.disabled) return;
+    const cid = btn.getAttribute('data-room-char');
+    const latest = state.gameRoom || state.room;
+    const cur = latest && Array.isArray(latest.players)
+      ? latest.players.find(function (p) { return p && p.seat === latest.you; })
+      : null;
+    if (cur && cur.characterId === cid) return;
+    btn.disabled = true;
+    try {
+      const data = await api('/api/lobby/character', { method: 'POST', body: { characterId: cid } });
+      if (data && data.room) { state.room = data.room; renderRoom(data.room); }
+      setMessage(room.message, '已切换为' + charDisplayName(cid), 'ok');
+    } catch (err) {
+      setMessage(room.message, err.message || '切换角色失败', 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  });
   room.copyCode.addEventListener('click', copyRoomCode);
   // 踢人：成员列表内事件委托，按钮携带 data-seat。
   room.members.addEventListener('click', function (event) {
