@@ -1918,7 +1918,7 @@ body.tut-landscape .card-inner { display: block; }
 }
 #lobbyView > .lobby-account { grid-column: 1 / -1; grid-row: 1; }
 #lobbyView > .lobby-heading { grid-column: 1 / -1; grid-row: 2; padding: 6px 14px; }
-#lobbyView > .lobby-col-modes   { grid-column: 1; grid-row: 3; }
+#lobbyView > .lobby-col-modes   { grid-column: 1 / 3; grid-row: 3; }
 #lobbyView > .lobby-col-chars   { grid-column: 2; grid-row: 3; }
 #lobbyView > .lobby-col-actions { grid-column: 3; grid-row: 3; }
 #lobbyView > .lobby-rules-quick { grid-column: 1 / -1; grid-row: 4; }
@@ -1927,8 +1927,15 @@ body.tut-landscape .card-inner { display: block; }
 #lobbyView > .lobby-heading .lobby-title { font-size: 20px; }
 #lobbyView > .lobby-heading .lobby-sub { margin-top: 2px; }
 /* 卡片放大填满各自列：模式卡纵向撑满、角色卡撑满、动作卡横向铺开。 */
-#lobbyView .lobby-modes { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
-#lobbyView .lobby-modes .lobby-mode { flex: 1; }
+/* 模式按钮固定高度 + 容器滚动：屏幕再矮也不会把按钮挤出可视区。 */
+#lobbyView .lobby-modes {
+  display: flex; flex-direction: column; gap: 10px;
+  flex: 1 1 0; min-height: 0; overflow-y: auto; padding-right: 4px;
+}
+#lobbyView .lobby-modes .lobby-mode {
+  flex: 0 0 auto; min-height: 74px; max-width: 100%;
+  box-sizing: border-box;
+}
 #lobbyView .lobby-chars { display: flex; flex: 1; min-height: 0; }
 #lobbyView .lobby-chars .lobby-char { flex: 1; }
 #lobbyView .lobby-actions { display: flex; flex-direction: row; gap: 10px; flex: 1; min-height: 0; }
@@ -2526,6 +2533,98 @@ button, input, select, textarea { touch-action: manipulation; }
 .mail-body { margin: 8px 0 0; font-size: 13px; color: var(--ink-soft); line-height: 1.6; }
 .mail-empty { text-align: center; color: var(--ink-soft); padding: 30px 0; }
 
+/* ---------- 好友 / 私聊 / 举报 / 管理员调试 ---------- */
+.hub-social-btn { margin-left: 2px; }
+.hub-admin-btn { border-color: var(--purple); color: var(--purple-deep); }
+.social-modal, .chat-modal, .report-modal, .admin-modal { /* 复用 .mail-modal 的遮罩与卡片骨架 */ }
+.soc-tabs { display: flex; gap: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.soc-tab {
+  flex: 1; padding: 8px 6px; border: 0; border-bottom: 3px solid transparent;
+  background: transparent; font-family: inherit; font-size: 14px; font-weight: 800;
+  color: var(--ink-soft); cursor: pointer;
+}
+.soc-tab.is-active { color: var(--purple-deep); border-bottom-color: var(--purple); }
+.soc-panel { min-height: 180px; }
+.soc-empty { text-align: center; color: var(--ink-soft); padding: 28px 0; font-size: 13px; }
+.soc-row {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px;
+}
+.soc-main { flex: 1; min-width: 0; }
+.soc-name { display: block; font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.soc-meta { display: block; font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+.soc-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.soc-btn {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 8px;
+  padding: 5px 10px; font-family: inherit; font-size: 12px; font-weight: 700;
+  color: var(--purple-deep); cursor: pointer; white-space: nowrap;
+}
+.soc-btn:hover { background: #f0ebff; }
+.soc-btn-danger { color: #d33; border-color: #f2c8c8; }
+.soc-form { display: flex; gap: 8px; margin-bottom: 12px; }
+.soc-input, .report-input, .report-select, .report-textarea, .chat-input {
+  flex: 1; min-width: 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px;
+  font-family: inherit; font-size: 14px; color: var(--ink); background: var(--surface);
+}
+.chat-log {
+  height: 260px; overflow-y: auto; border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px; background: #faf9ff; margin-bottom: 10px;
+}
+.chat-msg { max-width: 82%; margin: 0 0 8px; padding: 8px 11px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-size: 13px; line-height: 1.5; word-break: break-word; }
+.chat-msg.mine { margin-left: auto; background: #efe9ff; border-color: #d9cbff; }
+.chat-msg-meta { display: block; font-size: 10px; color: var(--ink-soft); margin-top: 3px; }
+.chat-form { display: flex; gap: 8px; }
+.chat-form .soc-btn { padding: 9px 16px; }
+.report-form label { display: block; font-weight: 700; font-size: 13px; margin: 10px 0 5px; color: var(--ink); }
+.report-select, .report-input { width: 100%; }
+.report-textarea { width: 100%; min-height: 80px; resize: vertical; }
+.report-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.admin-room-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; margin-bottom: 6px; font-size: 13px; }
+.admin-room-row select { max-width: 210px; }
+.admin-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 10px 0; }
+.admin-tools label { font-size: 12px; font-weight: 700; color: var(--ink); }
+.admin-tools input, .admin-tools select { display: block; margin-top: 3px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font-family: inherit; font-size: 13px; }
+.admin-note { font-size: 12px; color: var(--ink-soft); line-height: 1.6; background: #fff8e6; border: 1px solid #f5dda0; border-radius: 9px; padding: 9px 11px; margin-bottom: 12px; }
+.admin-log { max-height: 220px; overflow-y: auto; font-size: 12px; line-height: 1.6; color: var(--ink-soft); border-top: 1px solid var(--line); padding-top: 10px; }
+.game-p-soc {
+  display: inline-flex; gap: 3px; margin-top: 3px; justify-content: center;
+}
+.game-p-soc button {
+  border: 1px solid #d9cbff; background: #f7f4ff; color: var(--purple-deep);
+  border-radius: 6px; padding: 1px 5px; font-family: inherit; font-size: 10px;
+  font-weight: 800; cursor: pointer; line-height: 1.4;
+}
+.game-p-soc button:hover { background: #e9e0ff; }
+.game-result-players { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 4px; }
+.game-result-player {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px;
+  border: 1px solid var(--line); border-radius: 9px; background: var(--surface); font-size: 12px;
+}
+.game-result-player button {
+  border: 1px solid var(--line); border-radius: 6px; background: #faf9ff;
+  font-family: inherit; font-size: 11px; font-weight: 800; color: var(--purple-deep);
+  padding: 2px 7px; cursor: pointer;
+}
+.game-placements { max-width: 460px; margin: 10px auto 4px; }
+.game-placements-title { text-align: center; font-size: 14px; font-weight: 900; color: var(--purple-deep); margin-bottom: 6px; }
+.game-place-row {
+  display: flex; align-items: center; gap: 8px; padding: 4px 10px;
+  border-bottom: 1px dashed var(--line); font-size: 13px;
+}
+.game-place-row.is-me { background: #f7f4ff; border-radius: 8px; font-weight: 800; }
+.game-place-badge {
+  min-width: 44px; text-align: center; border-radius: 6px; padding: 2px 5px;
+  background: #f0ebff; color: var(--purple-deep); font-weight: 800; font-size: 12px;
+}
+.game-place-badge.place-1 { background: #fff3d6; color: #b87800; }
+.game-place-tag { font-size: 11px; color: var(--ink-soft); }
+.soc-toast {
+  position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); z-index: 999;
+  max-width: 86vw; padding: 10px 18px; border-radius: 10px; background: rgba(35,29,60,.92);
+  color: #fff; font-size: 14px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.2);
+}
+
 /* 舔包条（常规对战：轮到自己且场上有遗物包时显示） */
 .tzt-loot-bar { margin-top: 8px; padding: 8px 10px; border: 1px dashed var(--pink); border-radius: 10px; font-size: 12px; }
 .tzt-loot-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
@@ -2826,7 +2925,10 @@ button, input, select, textarea { touch-action: manipulation; }
           <div class="hub-head">
             <span class="hub-seal" aria-hidden="true">梗</span>
             <span class="hub-title">三国傻</span>
+            <button type="button" class="hub-mail-btn hub-social-btn" id="hubSocial">👥 好友 <span id="hubChatBadge" class="hub-mail-badge is-hidden">0</span></button>
             <button type="button" class="hub-mail-btn" id="hubMail">📮 邮件 <span id="hubMailBadge" class="hub-mail-badge is-hidden">0</span></button>
+            <button type="button" class="hub-mail-btn" id="hubSettings">⚙ 设置</button>
+            <button type="button" class="hub-mail-btn hub-admin-btn is-hidden" id="hubAdmin">🛠 管理页</button>
             <button type="button" class="hub-logout" id="hubLogout">退出登录</button>
           </div>
           <div class="hub-account">账号：<b id="hubUserName">—</b></div>
@@ -2858,6 +2960,46 @@ button, input, select, textarea { touch-action: manipulation; }
             </button>
           </div>
           <p class="form-message" id="hubMessage" role="alert" aria-live="polite"></p>
+        </div>
+
+        <!-- 视图二点五点五：管理员专属游戏页（先验管理员身份，可正常玩 + 实时调试） -->
+        <div id="adminView" class="is-hidden">
+          <div class="hub-head">
+            <span class="hub-seal" aria-hidden="true">管</span>
+            <span class="hub-title">管理员控制台</span>
+            <button type="button" class="hub-mail-btn" id="adminPlay">⚔ 普通游戏</button>
+            <button type="button" class="hub-mail-btn" id="adminBackHub">玩家大厅</button>
+            <button type="button" class="hub-logout" id="adminLogout">退出登录</button>
+          </div>
+          <p class="admin-note">
+            已通过管理员身份验证。本页可以正常进入匹配大厅开玩；调试只作用于服务端权威对局数据。
+            每次调试都会写入日志、向同局真人发播报邮件，并向受影响玩家自动发放补偿。
+          </p>
+          <div class="soc-form">
+            <input type="text" class="soc-input" id="adminRoomId" placeholder="对局房间 id（进入对局后会自动填入）" maxlength="64">
+            <button type="button" class="soc-btn" id="adminLoadRoom">读取房间</button>
+          </div>
+          <div id="adminRoomInfo" class="soc-meta"></div>
+          <div id="adminRoomRows"></div>
+          <div class="admin-tools">
+            <label>目标座位<select id="adminSeat"></select></label>
+            <label>血量<input type="number" id="adminHp" min="0" max="99" value="1"></label>
+            <button type="button" class="soc-btn" id="adminSetHp">改血量</button>
+            <label>手牌（卡 id，逗号分隔）<input type="text" id="adminHand" placeholder="留空表示不改" maxlength="300"></label>
+            <button type="button" class="soc-btn" id="adminSetHand">换手牌</button>
+          </div>
+          <div class="soc-actions">
+            <button type="button" class="soc-btn" id="adminQuickFull">目标回满血</button>
+            <button type="button" class="soc-btn" id="adminQuickOne">目标改成 1 血</button>
+            <button type="button" class="soc-btn" id="adminQuickEmpty">清空目标手牌</button>
+          </div>
+          <p class="form-message" id="adminMessage" role="alert" aria-live="polite"></p>
+          <div class="soc-actions" style="justify-content:flex-start;margin-top:14px">
+            <button type="button" class="soc-btn" id="adminLoadReports">举报列表</button>
+            <button type="button" class="soc-btn" id="adminLoadFlags">作弊标记</button>
+            <button type="button" class="soc-btn" id="adminLoadLogs">调试日志</button>
+          </div>
+          <div class="admin-log" id="adminLog">点上方按钮查看记录。</div>
         </div>
 
         <!-- 视图二点六：商店（100 金币解锁角色，复用 /api/shop/buy） -->
@@ -2949,7 +3091,7 @@ button, input, select, textarea { touch-action: manipulation; }
           </div>
 
           <!-- 角色区：一张角色卡，立绘由 app.js 动态注入 -->
-          <div class="lobby-section lobby-col-chars">
+          <div class="lobby-section lobby-col-chars is-hidden">
             <span class="lobby-label">出战角色</span>
             <div class="lobby-chars">
               <button type="button" class="lobby-char is-active" id="lobbyCharLururenjia" data-char="lururenjia">
@@ -2977,6 +3119,10 @@ button, input, select, textarea { touch-action: manipulation; }
               <button type="button" class="lobby-action" id="lobbyQuick">
                 <span class="lobby-action-title">快速匹配</span>
                 <span class="lobby-action-desc">真人 + 人机，人数不足时由人机补足。</span>
+              </button>
+              <button type="button" class="lobby-action" id="lobbySolo">
+                <span class="lobby-action-title">立即测试局</span>
+                <span class="lobby-action-desc">单人直接开局，人机马上补足，方便调试。</span>
               </button>
               <button type="button" class="lobby-action" id="lobbyCreate">
                 <span class="lobby-action-title">创建组队码房间</span>
@@ -3020,7 +3166,7 @@ button, input, select, textarea { touch-action: manipulation; }
             <span class="room-code" id="roomCode">------</span>
             <button type="button" class="room-copy" id="roomCopyCode">复制</button>
           </div>
-          <p class="room-match-hint is-hidden" id="roomMatchHint">匹配中…真人优先，人数不足时由人机补足</p>
+          <p class="room-match-hint is-hidden" id="roomMatchHint">匹配中…真人优先，3 秒后自动由人机补足开局</p>
 
           <div class="room-section">
             <span class="room-label">房间成员</span>
@@ -3080,6 +3226,8 @@ button, input, select, textarea { touch-action: manipulation; }
             <span class="game-mode" id="gameMode"></span>
             <button type="button" class="game-discard-btn is-hidden" id="gameSkillBtn">技能</button>
             <button type="button" class="game-discard-btn" id="gameDiscardBtn">弃牌堆</button>
+            <button type="button" class="game-discard-btn" id="gameSocialBtn">好友</button>
+            <button type="button" class="game-discard-btn is-hidden" id="gameAdminBtn">调试</button>
             <button type="button" class="game-leave" id="gameLeave">退出</button>
           </div>
           <div class="discard-modal is-hidden" id="discardModal" role="dialog" aria-modal="true" aria-labelledby="discardTitle">
@@ -3141,6 +3289,99 @@ button, input, select, textarea { touch-action: manipulation; }
       </div>
       <ul class="mail-list" id="mailList"></ul>
       <p class="mail-empty is-hidden" id="mailEmpty">暂时没有邮件。</p>
+    </div>
+  </div>
+
+  <!-- 开局前选角色：大厅只选模式，角色在发起对局时再选 -->
+  <div class="mail-modal is-hidden" id="heroModal" role="dialog" aria-modal="true" aria-labelledby="heroTitle">
+    <div class="mail-card">
+      <div class="mail-head">
+        <span class="mail-title" id="heroTitle">选择出战角色</span>
+        <button type="button" class="mail-close" id="heroClose">关闭</button>
+      </div>
+      <p class="admin-note">模式已经选好了，开局前再挑一个角色上场。</p>
+      <div class="lobby-chars" id="heroChoices" style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="lobby-char is-active" id="heroLururenjia" data-char="lururenjia">
+          <img class="lobby-char-portrait" id="heroPortrait" alt="路人甲立绘">
+          <span class="lobby-char-meta">
+            <span class="lobby-char-name">路人甲</span>
+            <span class="lobby-char-desc">没技能 · 血量按房主规则</span>
+          </span>
+        </button>
+        <button type="button" class="lobby-char lobby-char-locked" id="heroKunkun" data-char="kunkun">
+          <img class="lobby-char-portrait" id="heroKunkunPortrait" alt="坤坤立绘">
+          <span class="lobby-char-meta">
+            <span class="lobby-char-name">坤坤</span>
+            <span class="lobby-char-desc">ikun · 受伤时抽两张牌</span>
+            <span class="lobby-char-lock" id="heroKunkunLock">未解锁</span>
+          </span>
+        </button>
+      </div>
+      <div class="report-actions">
+        <button type="button" class="soc-btn" id="heroCancel">取消</button>
+        <button type="button" class="soc-btn" id="heroConfirm">确定开局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 好友中心（好友 / 申请 / 搜索） -->
+  <div class="mail-modal is-hidden" id="socialModal" role="dialog" aria-modal="true" aria-labelledby="socialTitle">
+    <div class="mail-card">
+      <div class="mail-head">
+        <span class="mail-title" id="socialTitle">好友中心</span>
+        <button type="button" class="mail-close" id="socialClose">关闭</button>
+      </div>
+      <div class="soc-tabs">
+        <button type="button" class="soc-tab is-active" id="socTabFriends" data-tab="friends">我的好友</button>
+        <button type="button" class="soc-tab" id="socTabPending" data-tab="pending">好友申请 <span id="socPendingBadge"></span></button>
+        <button type="button" class="soc-tab" id="socTabSearch" data-tab="search">搜索加好友</button>
+      </div>
+      <div class="soc-panel" id="socPanel"></div>
+    </div>
+  </div>
+
+  <!-- 好友私聊 -->
+  <div class="mail-modal is-hidden" id="chatModal" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+    <div class="mail-card">
+      <div class="mail-head">
+        <span class="mail-title" id="chatTitle">私聊</span>
+        <button type="button" class="mail-close" id="chatClose">关闭</button>
+      </div>
+      <div class="chat-log" id="chatLog"><p class="soc-empty">正在加载聊天记录…</p></div>
+      <form class="chat-form" id="chatForm">
+        <input type="text" class="chat-input" id="chatInput" maxlength="500" placeholder="说点什么…（最多 500 字）" autocomplete="off">
+        <button type="submit" class="soc-btn" id="chatSend">发送</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 举报弹窗 -->
+  <div class="mail-modal is-hidden" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <div class="mail-card">
+      <div class="mail-head">
+        <span class="mail-title" id="reportTitle">举报玩家</span>
+        <button type="button" class="mail-close" id="reportClose">关闭</button>
+      </div>
+      <div class="report-form">
+        <label>被举报玩家</label>
+        <div class="soc-row"><span class="soc-name" id="reportTargetName">—</span></div>
+        <label for="reportReason">举报类型（可写清开了什么挂）</label>
+        <select id="reportReason" class="report-select">
+          <option value="开挂">开挂</option>
+          <option value="脚本外挂">脚本外挂</option>
+          <option value="辱骂">辱骂</option>
+          <option value="消极游戏">消极游戏</option>
+          <option value="冒充">冒充</option>
+          <option value="其他">其他</option>
+        </select>
+        <label for="reportDetail">补充说明</label>
+        <textarea id="reportDetail" class="report-textarea" maxlength="500" placeholder="例如：一秒连出十几张牌／自动瞄准（选填）"></textarea>
+        <p class="form-message" id="reportMessage" role="alert" aria-live="polite"></p>
+      </div>
+      <div class="report-actions">
+        <button type="button" class="soc-btn" id="reportCancel">取消</button>
+        <button type="button" class="soc-btn" id="reportSubmit">提交举报</button>
+      </div>
     </div>
   </div>
 
@@ -3647,6 +3888,17 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     autoRequested: false,
     // 登录态恢复时查到的可恢复上一局房间信息（供「返回战场」使用）。
     resumeRoom: null,
+    // 社交 / 管理员：身份在登录后异步校验，失败一律按普通玩家处理。
+    isAdmin: false,
+    socialTab: 'friends',
+    friends: [],
+    friendRequests: [],
+    chatTarget: null,
+    chatTimer: null,
+    reportTarget: null,
+    adminRoom: null,
+    // 大厅发起匹配 / 测试局进行中，防重复点击。
+    matchBusy: false,
   };
 
   /** 双敌战中单个敌人的血量上限（2 血，一发「肘击」两点伤害即可放倒）。 */
@@ -4495,6 +4747,12 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     // 是否有可恢复的上一局。fire-and-forget；checkResumableRoom 内部对 404/405 /
     // 网络异常静默降级，.catch 再兜底一次，绝不抛未捕获异常 / 白屏。
     checkResumableRoom().catch(function () { hideResumeModal(); });
+    // 社交 / 管理员：登录后异步校验，接口缺失或网络异常时静默降级为普通玩家。
+    refreshAdminState().catch(function () {});
+    refreshChatBadge().catch(function () {});
+    startChatPolling();
+    // ?admin=1 是管理员专属入口，登录后自动进入；身份验证在 openAdminPage 内再查一次。
+    if (/[?&]admin=1(?:&|$)/.test(window.location.search)) openAdminPage().catch(function () {});
   }
 
   /* ---------------- 对局恢复（旧服务端优雅降级） ---------------- */
@@ -4903,6 +5161,14 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       // 无论后端是否成功，本地凭证都必须清除。
     } finally {
       clearToken();
+      state.isAdmin = false;
+      state.chatTarget = null;
+      state.reportTarget = null;
+      state.adminRoom = null;
+      if (state.chatTimer) { clearInterval(state.chatTimer); state.chatTimer = null; }
+      el('hubAdmin').classList.add('is-hidden');
+      el('hubChatBadge').classList.add('is-hidden');
+      if (el('gameAdminBtn')) el('gameAdminBtn').classList.add('is-hidden');
       setLoading(false, dom.logoutBtn);
       showAuth();
       setMessage(dom.formMessage, '已退出登录', 'ok');
@@ -4998,6 +5264,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     lobby.view.classList.add('is-hidden');
     room.view.classList.add('is-hidden');
     game.view.classList.add('is-hidden');
+    el('adminView').classList.add('is-hidden');
     // 统一在此清掉对战横屏：所有经过本函数的视图（大厅 / 房间 / 对战）都不会残留横屏布局。
     document.body.classList.remove('game-landscape');
   }
@@ -5025,6 +5292,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
         }
       } catch (_e) { /* 网络异常用缓存值兜底 */ }
       refreshMailBadge();
+      refreshChatBadge();
     }
   }
 
@@ -5410,7 +5678,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     let tags = '';
     if (isYou) tags += '<span class="room-tag room-tag-you">（你）</span>';
     if (isHostSeat) tags += '<span class="room-tag room-tag-host">房主</span>';
-    if (p.isBot) tags += '<span class="room-tag room-tag-bot">人机</span>';
+    // 玩家可见界面不标注「人机」；是否真人只由服务端判断，管理员调试页另看。
     const charName = charDisplayName(p.characterId);
     // 角色立绘：坤坤用专属立绘，其余沿用路人甲素材（由 JS 动态注入，index.html 不变）。
     const portraitSrc = p.characterId === 'kunkun'
@@ -5592,6 +5860,8 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     game.result.classList.add('is-hidden');
     // 主动技能按钮：当前角色有技能才显示
     if (game.skillBtn) game.skillBtn.classList.toggle('is-hidden', !snap.mySkills || snap.mySkills.length === 0);
+    // 调试按钮：仅通过服务端校验的管理员可见，点开后自动带入本局房间 id。
+    if (el('gameAdminBtn')) el('gameAdminBtn').classList.toggle('is-hidden', !state.isAdmin);
   }
 
   /** 单个玩家卡牌。 @param {Record<string, any>} p 玩家。 @param {number} me 我的座位。 @param {boolean} myTurn 是否轮到我。 @param {number} turnSeat 当前行动座位。 @returns {string} */
@@ -5662,6 +5932,13 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       // 眩晕＝目标跳过下一回合；旧快照无 stunTurns 字段时按 0 处理，不显示标记。
       + (Number(p.stunTurns) > 0 ? '<span class="game-p-stun">眩晕</span>' : '')
       + (p.seat === turnSeat ? '<span class="game-p-turn">行动中</span>' : '')
+      // 对手社交入口：只给真人显示，人机与自己不显示；按钮点击会阻止冒泡，不干扰「点敌人选目标」。
+      + ((!isYou && !p.isBot && Number(p.userId) > 0)
+        ? '<span class="game-p-soc">'
+          + '<button type="button" data-soc-add="' + escapeHtml(p.name) + '">加好友</button>'
+          + '<button type="button" data-soc-report="' + Number(p.userId) + '" data-soc-name="' + escapeHtml(p.name) + '">举报</button>'
+          + '</span>'
+        : '')
       + '</div>';
   }
 
@@ -5849,6 +6126,8 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
         node.addEventListener('click', function () { selectGameTarget(Number(node.getAttribute('data-seat'))); });
       });
     }
+    // 对局内加好友 / 举报：按钮在玩家卡里，阻止冒泡以免误触「锁定攻击目标」。
+    bindSocialButtons(game.board);
     if (myDiscard) {
       game.status.textContent = '抽了两张牌，点一张手牌弃掉（超时系统会自动弃一张）';
     } else if (pending) {
@@ -6023,6 +6302,32 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     });
   }
 
+  /** 名次榜：后端按淘汰顺序生成 result.placements（1 = 第一），这里按名次升序展示。 */
+  function renderPlacements(snap) {
+    const pmap = snap.result && snap.result.placements;
+    if (!pmap || typeof pmap !== 'object') return '';
+    const rows = (snap.players || []).map(function (p) {
+      return {
+        seat: p.seat,
+        name: String(p.name || ''),
+        place: Number(pmap[p.seat]) || 0,
+        me: p.seat === snap.you,
+        bot: Boolean(p.isBot),
+      };
+    }).filter(function (r) { return r.place > 0; })
+      .sort(function (a, b) { return a.place - b.place || a.seat - b.seat; });
+    if (!rows.length) return '';
+    const title = snap.mode === 'blitz' ? '本局结果（阵营对抗）' : '本局名次（按淘汰顺序）';
+    return '<div class="game-placements"><div class="game-placements-title">' + title + '</div>'
+      + rows.map(function (r) {
+        const badge = '<span class="game-place-badge' + (r.place === 1 ? ' place-1' : '') + '">第'
+          + r.place + '名</span>';
+        const tags = (r.me ? ' <span class="game-place-tag">你</span>' : '');
+        return '<div class="game-place-row' + (r.me ? ' is-me' : '') + '">' + badge
+          + '<span>' + escapeHtml(r.name) + '</span>' + tags + '</div>';
+      }).join('') + '</div>';
+  }
+
   /** 对局结束结算画面。 @param {Record<string, any>} snap 快照。 @returns {void} */
   function renderGameResult(snap) {
     stopTurnTimer();
@@ -6056,8 +6361,21 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       else if (reward && reward.isKing) overMsg = '🏆 淘汰王！额外奖励已到账。';
       else overMsg = '吃鸡大战结束，下一把再接再厉！';
     }
+    // 结算后也能加对手好友 / 举报：真人对手逐条列出，人机不显示。
+    const rivals = (snap.players || []).filter(function (p) {
+      return p && !p.isBot && Number(p.userId) > 0 && p.seat !== me;
+    });
+    const rivalHtml = rivals.length
+      ? '<div class="game-result-players">' + rivals.map(function (p) {
+        return '<span class="game-result-player">' + escapeHtml(p.name)
+          + '<button type="button" data-soc-add="' + escapeHtml(p.name) + '">加好友</button>'
+          + '<button type="button" data-soc-report="' + Number(p.userId) + '" data-soc-name="' + escapeHtml(p.name) + '">举报</button>'
+          + '</span>';
+      }).join('') + '</div>'
+      : '';
     game.board.innerHTML = '<p class="game-over-msg">' + overMsg + '</p>'
-      + rewardHtml;
+      + renderPlacements(snap) + rewardHtml + rivalHtml;
+    bindSocialButtons(game.board);
     game.result.classList.remove('is-hidden');
     game.resultText.textContent = isDraw ? '平局' : (won ? '胜利！' : '败北');
     // 结算后同步一次账号资源，避免主界面仍显示旧的 0。
@@ -6177,12 +6495,49 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     }
   }
 
+  /** 大厅只选模式；点开局后再选角色，确认后才真正发请求。 */
+  let pendingStartAction = '';
+  function askCharacter(action) {
+    if (state.matchBusy) return;
+    pendingStartAction = action;
+    const unlocked = state.unlockedCharacters.indexOf('kunkun') >= 0;
+    if (state.lobbyChar === 'kunkun' && !unlocked) state.lobbyChar = 'lururenjia';
+    el('heroLururenjia').classList.toggle('is-active', state.lobbyChar === 'lururenjia');
+    el('heroKunkun').classList.toggle('is-active', state.lobbyChar === 'kunkun');
+    el('heroKunkun').classList.toggle('lobby-char-locked', !unlocked);
+    el('heroKunkunLock').classList.toggle('is-hidden', unlocked);
+    el('heroPortrait').src = TUT_ASSET + 'enemy-lurenjia.png';
+    el('heroKunkunPortrait').src = CHAR_ASSET + CLIENT_CHARS.kunkun.image;
+    el('heroModal').classList.remove('is-hidden');
+  }
+
+  function closeHeroModal() {
+    el('heroModal').classList.add('is-hidden');
+    pendingStartAction = '';
+  }
+
+  function confirmHero() {
+    const action = pendingStartAction;
+    closeHeroModal();
+    if (action === 'quick') quickMatch();
+    else if (action === 'solo') soloMatch();
+    else if (action === 'create') createRoom();
+    else if (action === 'join') joinRoom();
+  }
+
+  /** 大厅发起对局前清掉上次残留归属，避免「已经在队列/房间中」把人卡死。 */
+  async function clearStaleMembership() {
+    try { await api('/api/game/abandon', { method: 'POST' }); } catch (_e) { /* 幂等，失败也继续 */ }
+  }
+
   /** 快速匹配（公共队列）。 @returns {Promise<void>} */
   async function quickMatch() {
-    if (state.loading) return;
+    if (state.matchBusy || state.loading) return;
+    state.matchBusy = true;
     setMessage(lobby.message, '', null);
-    lobby.status.textContent = '匹配中…真人优先，人数不足时由人机补足';
+    lobby.status.textContent = '匹配中…真人优先，人数不足时自动由人机补足开局';
     try {
+      await clearStaleMembership();
       const data = await api('/api/lobby/queue', { method: 'POST', body: {
         mode: state.lobbyMode, characterId: state.lobbyChar,
         queueType: state.lobbyMode === 'duel' ? 'classic' : state.queueType,
@@ -6190,8 +6545,40 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       } });
       enterRoom(data.room);
     } catch (err) {
+      // 请求失败时后端可能已经入队，必须再清一次，否则下次点匹配会被 ALREADY_QUEUED 挡住。
+      await clearStaleMembership();
       lobby.status.textContent = '';
       setMessage(lobby.message, err.message || '匹配失败', 'error');
+    } finally {
+      state.matchBusy = false;
+    }
+  }
+
+  /** 立即测试局：建私有房并让房主直接开局，服务端立刻补人机，无需等真人。 */
+  async function soloMatch() {
+    if (state.matchBusy || state.loading) return;
+    state.matchBusy = true;
+    setMessage(lobby.message, '', null);
+    lobby.status.textContent = '正在开测试局…';
+    try {
+      await clearStaleMembership();
+      const created = await api('/api/lobby/create', {
+        method: 'POST',
+        body: {
+          mode: state.lobbyMode, characterId: state.lobbyChar,
+          rules: state.lobbyMode === 'battle'
+            ? Object.assign({}, DEFAULT_RULES, { battlePlayers: state.battlePlayers })
+            : DEFAULT_RULES,
+        },
+      });
+      await api('/api/lobby/start', { method: 'POST', body: { code: created.room.code } });
+      enterRoom(created.room);
+    } catch (err) {
+      await clearStaleMembership();
+      lobby.status.textContent = '';
+      setMessage(lobby.message, err.message || '开局失败', 'error');
+    } finally {
+      state.matchBusy = false;
     }
   }
 
@@ -6199,6 +6586,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
   async function createRoom() {
     setMessage(lobby.message, '', null);
     try {
+      await clearStaleMembership();
       const data = await api('/api/lobby/create', {
         method: 'POST',
         body: { mode: state.lobbyMode, characterId: state.lobbyChar,
@@ -6219,6 +6607,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       return;
     }
     try {
+      await clearStaleMembership();
       const data = await api('/api/lobby/join', { method: 'POST', body: { code: code, characterId: state.lobbyChar } });
       enterRoom(data.room);
     } catch (err) {
@@ -6342,6 +6731,396 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
   });
 
   /* ---------------- 邮件系统 ---------------- */
+  /* ---------------- 好友 / 私聊 / 举报 / 管理员调试 ---------------- */
+
+  /** 轻量提示条：对局中不方便用表单消息时统一走这里。 */
+  function socToast(text) {
+    let node = document.getElementById('socToast');
+    if (!node) {
+      node = document.createElement('div');
+      node.id = 'socToast';
+      node.className = 'soc-toast';
+      document.body.appendChild(node);
+    }
+    node.textContent = String(text || '');
+    node.classList.remove('is-hidden');
+    if (state.toastTimer) clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(function () { node.classList.add('is-hidden'); }, 2600);
+  }
+
+  /** 给任意容器里的「加好友 / 举报」按钮绑定事件，阻止冒泡避免误选攻击目标。 */
+  function bindSocialButtons(root) {
+    if (!root) return;
+    root.querySelectorAll('[data-soc-add]').forEach(function (btn) {
+      if (btn.dataset.socBound) return;
+      btn.dataset.socBound = '1';
+      btn.addEventListener('click', function (event) {
+        event.stopPropagation();
+        sendFriendRequest(btn.getAttribute('data-soc-add') || '');
+      });
+    });
+    root.querySelectorAll('[data-soc-report]').forEach(function (btn) {
+      if (btn.dataset.socBound) return;
+      btn.dataset.socBound = '1';
+      btn.addEventListener('click', function (event) {
+        event.stopPropagation();
+        openReport(Number(btn.getAttribute('data-soc-report')), btn.getAttribute('data-soc-name') || '');
+      });
+    });
+  }
+
+  /** 对局中 / 结算页点「加好友」：后端按用户名查找，兼容只带 name 的旧快照。 */
+  async function sendFriendRequest(username) {
+    const name = String(username || '').trim();
+    if (!name || !readToken()) return;
+    try {
+      const data = await api('/api/friend/request', { method: 'POST', body: { username: name } });
+      socToast(data && data.mutual ? ('你和 ' + name + ' 已成为好友！') : ('已向 ' + name + ' 发出好友申请'));
+      if (!el('socialModal').classList.contains('is-hidden')) loadSocialTab();
+    } catch (err) {
+      socToast(err && err.message ? err.message : '发送失败');
+    }
+  }
+
+  /** 打开好友中心并切到指定页签。 @param {string} tab friends|pending|search */
+  async function openSocial(tab) {
+    el('socialModal').classList.remove('is-hidden');
+    state.socialTab = tab || 'friends';
+    updateSocialTabs();
+    await loadSocialTab();
+  }
+
+  function updateSocialTabs() {
+    ['friends', 'pending', 'search'].forEach(function (tab) {
+      const btn = el('socTab' + tab.charAt(0).toUpperCase() + tab.slice(1));
+      if (btn) btn.classList.toggle('is-active', state.socialTab === tab);
+    });
+  }
+
+  /** 按当前页签拉取好友 / 申请列表，搜索页为纯本地表单。 */
+  async function loadSocialTab() {
+    const panel = el('socPanel');
+    panel.innerHTML = '<p class="soc-empty">加载中…</p>';
+    if (state.socialTab === 'search') { renderSearchPanel(); return; }
+    try {
+      if (state.socialTab === 'friends') {
+        const data = await api('/api/friend/list');
+        state.friends = data.friends || [];
+        renderFriendList();
+      } else {
+        const data = await api('/api/friend/pending');
+        state.friendRequests = data.requests || [];
+        renderPendingList();
+      }
+    } catch (err) {
+      panel.innerHTML = '<p class="soc-empty">' + escapeHtml(err.message || '加载失败') + '</p>';
+    }
+  }
+
+  function renderFriendList() {
+    const panel = el('socPanel');
+    if (!state.friends.length) {
+      panel.innerHTML = '<p class="soc-empty">还没有好友。切到「搜索加好友」，输入对手名字就能加。</p>';
+      return;
+    }
+    panel.innerHTML = state.friends.map(function (f) {
+      return '<div class="soc-row"><span class="soc-main">'
+        + '<span class="soc-name">' + escapeHtml(f.username) + '</span>'
+        + '<span class="soc-meta">' + rankName(Number(f.rankTier) || 0) + '</span></span>'
+        + '<span class="soc-actions">'
+        + '<button type="button" class="soc-btn" data-chat-id="' + Number(f.id) + '" data-chat-name="' + escapeHtml(f.username) + '">聊天</button>'
+        + '<button type="button" class="soc-btn soc-btn-danger" data-remove-id="' + Number(f.id) + '">删除</button>'
+        + '</span></div>';
+    }).join('');
+    panel.querySelectorAll('[data-chat-id]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        openChat(Number(btn.getAttribute('data-chat-id')), btn.getAttribute('data-chat-name') || '');
+      });
+    });
+    panel.querySelectorAll('[data-remove-id]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        try {
+          await api('/api/friend/remove', { method: 'POST', body: { friendId: Number(btn.getAttribute('data-remove-id')) } });
+          socToast('已删除好友');
+          loadSocialTab();
+        } catch (err) { socToast(err.message || '删除失败'); }
+      });
+    });
+  }
+
+  function renderPendingList() {
+    const panel = el('socPanel');
+    if (!state.friendRequests.length) {
+      panel.innerHTML = '<p class="soc-empty">暂时没有新的好友申请。</p>';
+      return;
+    }
+    panel.innerHTML = state.friendRequests.map(function (r) {
+      return '<div class="soc-row"><span class="soc-main">'
+        + '<span class="soc-name">' + escapeHtml(r.username) + '</span>'
+        + '<span class="soc-meta">想加你为好友</span></span>'
+        + '<span class="soc-actions">'
+        + '<button type="button" class="soc-btn" data-accept-id="' + Number(r.fromId) + '">接受</button>'
+        + '<button type="button" class="soc-btn soc-btn-danger" data-decline-id="' + Number(r.fromId) + '">拒绝</button>'
+        + '</span></div>';
+    }).join('');
+    panel.querySelectorAll('[data-accept-id]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        try {
+          await api('/api/friend/accept', { method: 'POST', body: { fromId: Number(btn.getAttribute('data-accept-id')) } });
+          socToast('已接受好友申请');
+          loadSocialTab();
+        } catch (err) { socToast(err.message || '操作失败'); }
+      });
+    });
+    panel.querySelectorAll('[data-decline-id]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        try {
+          await api('/api/friend/decline', { method: 'POST', body: { fromId: Number(btn.getAttribute('data-decline-id')) } });
+          socToast('已拒绝申请');
+          loadSocialTab();
+        } catch (err) { socToast(err.message || '操作失败'); }
+      });
+    });
+  }
+
+  /** 搜索页：输入对手名字 -> /api/friend/search -> 点「加好友」。 */
+  function renderSearchPanel() {
+    const panel = el('socPanel');
+    panel.innerHTML = '<form class="soc-form" id="socSearchForm">'
+      + '<input type="text" class="soc-input" id="socSearchInput" maxlength="40" placeholder="输入玩家名字，支持模糊搜索" autocomplete="off">'
+      + '<button type="submit" class="soc-btn">搜索</button></form>'
+      + '<div id="socSearchResults"><p class="soc-empty">游戏结束后想加对手？搜他的名字就行。</p></div>';
+    el('socSearchForm').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const q = el('socSearchInput').value.trim();
+      const box = el('socSearchResults');
+      if (!q) { box.innerHTML = '<p class="soc-empty">先输入名字</p>'; return; }
+      box.innerHTML = '<p class="soc-empty">搜索中…</p>';
+      try {
+        const data = await api('/api/friend/search?q=' + encodeURIComponent(q));
+        const users = data.users || [];
+        if (!users.length) { box.innerHTML = '<p class="soc-empty">没找到（已是好友的人不会出现在搜索结果里）</p>'; return; }
+        box.innerHTML = users.map(function (u) {
+          return '<div class="soc-row"><span class="soc-main">'
+            + '<span class="soc-name">' + escapeHtml(u.username) + '</span>'
+            + '<span class="soc-meta">' + rankName(Number(u.rankTier) || 0) + '</span></span>'
+            + '<button type="button" class="soc-btn" data-add-name="' + escapeHtml(u.username) + '">加好友</button></div>';
+        }).join('');
+        box.querySelectorAll('[data-add-name]').forEach(function (btn) {
+          btn.addEventListener('click', function () { sendFriendRequest(btn.getAttribute('data-add-name') || ''); });
+        });
+      } catch (err) { box.innerHTML = '<p class="soc-empty">' + escapeHtml(err.message || '搜索失败') + '</p>'; }
+    });
+  }
+
+  /** 打开与好友的私聊窗口并加载历史。 */
+  async function openChat(userId, username) {
+    state.chatTarget = { id: Number(userId), name: String(username || '') };
+    el('chatTitle').textContent = '与 ' + state.chatTarget.name + ' 私聊';
+    el('chatLog').innerHTML = '<p class="soc-empty">正在加载聊天记录…</p>';
+    el('chatInput').value = '';
+    el('chatModal').classList.remove('is-hidden');
+    await loadChat(false);
+  }
+
+  /** 拉取聊天记录。 @param {boolean} silent true 时轮询刷新不覆盖滚动位置提示。 */
+  async function loadChat(silent) {
+    if (!state.chatTarget || !readToken()) return;
+    try {
+      const data = await api('/api/chat/history?userId=' + encodeURIComponent(state.chatTarget.id));
+      const msgs = data.messages || [];
+      const log = el('chatLog');
+      const atBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 40;
+      if (!msgs.length) {
+        log.innerHTML = '<p class="soc-empty">还没有聊天记录，打个招呼吧。</p>';
+      } else {
+        log.innerHTML = msgs.map(function (m) {
+          const mine = Number(m.fromId) === Number((currentUser && currentUser.id) || 0);
+          return '<div class="chat-msg' + (mine ? ' mine' : '') + '">'
+            + escapeHtml(m.content)
+            + '<span class="chat-msg-meta">' + new Date(Number(m.createdAt)).toLocaleString('zh-CN') + '</span></div>';
+        }).join('');
+        if (!silent || atBottom) log.scrollTop = log.scrollHeight;
+      }
+      refreshChatBadge();
+    } catch (err) {
+      if (!silent) el('chatLog').innerHTML = '<p class="soc-empty">' + escapeHtml(err.message || '加载失败') + '</p>';
+    }
+  }
+
+  /** 发送私聊消息。 */
+  async function sendChat() {
+    const input = el('chatInput');
+    const content = input.value.trim();
+    if (!content || !state.chatTarget) return;
+    try {
+      await api('/api/chat/send', { method: 'POST', body: { toId: state.chatTarget.id, content: content } });
+      input.value = '';
+      loadChat(false);
+    } catch (err) { socToast(err.message || '发送失败'); }
+  }
+
+  /** 私聊未读角标。 */
+  async function refreshChatBadge() {
+    if (!readToken()) return;
+    try {
+      const data = await api('/api/chat/unread');
+      const badge = el('hubChatBadge');
+      const n = Number(data.unread) || 0;
+      if (badge) {
+        badge.textContent = String(n);
+        badge.classList.toggle('is-hidden', n <= 0);
+      }
+    } catch (_e) { /* 旧后端无接口时静默降级 */ }
+    try {
+      const data = await api('/api/friend/pending');
+      const badge = el('socPendingBadge');
+      const n = ((data && data.requests) || []).length;
+      if (badge) badge.textContent = n ? ('(' + n + ')') : '';
+    } catch (_e) { /* 旧后端无接口时静默降级 */ }
+  }
+
+  /** 登录后启动：每 12 秒刷新未读；聊天窗口开着时同步刷新当前会话。 */
+  function startChatPolling() {
+    if (state.chatTimer) clearInterval(state.chatTimer);
+    state.chatTimer = setInterval(function () {
+      if (!readToken()) return;
+      refreshChatBadge();
+      if (state.chatTarget && !el('chatModal').classList.contains('is-hidden')) loadChat(true);
+    }, 12000);
+  }
+
+  /** 打开举报弹窗：对局里从玩家卡按钮进入，带上房间 id 与模式。 */
+  function openReport(userId, username) {
+    state.reportTarget = { id: Number(userId), name: String(username || '') };
+    el('reportTargetName').textContent = state.reportTarget.name || ('玩家 #' + state.reportTarget.id);
+    el('reportReason').value = '开挂';
+    el('reportDetail').value = '';
+    setMessage(el('reportMessage'), '', null);
+    el('reportModal').classList.remove('is-hidden');
+  }
+
+  /** 提交举报：类型来自下拉框，可补充「开了什么挂」的说明。 */
+  async function submitReport() {
+    if (!state.reportTarget || !state.reportTarget.id) return;
+    const reason = el('reportReason').value;
+    const detail = el('reportDetail').value.trim();
+    const msg = el('reportMessage');
+    setMessage(msg, '提交中…', null);
+    try {
+      await api('/api/report', {
+        method: 'POST',
+        body: {
+          targetId: state.reportTarget.id,
+          reason: reason,
+          detail: detail,
+          matchId: (state.room && state.room.roomId) || '',
+          mode: (state.gameRoom && state.gameRoom.mode) || state.lobbyMode || '',
+        },
+      });
+      setMessage(msg, '举报已提交，管理员会在后台核查。', 'ok');
+      setTimeout(function () { el('reportModal').classList.add('is-hidden'); }, 900);
+    } catch (err) {
+      setMessage(msg, err.message || '举报失败', 'error');
+    }
+  }
+
+  /** 校验管理员身份（服务端二次校验），失败一律按普通玩家处理。 @returns {Promise<boolean>} */
+  async function refreshAdminState() {
+    state.isAdmin = false;
+    el('hubAdmin').classList.add('is-hidden');
+    const btn = el('gameAdminBtn');
+    if (btn) btn.classList.add('is-hidden');
+    if (!readToken()) return false;
+    try {
+      const data = await api('/api/admin/check');
+      state.isAdmin = Boolean(data && data.isAdmin);
+      el('hubAdmin').classList.toggle('is-hidden', !state.isAdmin);
+      return state.isAdmin;
+    } catch (_e) { return false; }
+  }
+
+  /** 进入管理员专属页：先验身份，验证失败不会进入。 @param {string} [roomId] 自动带入的房间 id。 */
+  async function openAdminPage(roomId) {
+    const ok = await refreshAdminState();
+    if (!ok) { socToast('管理员身份验证失败'); return; }
+    hideNonLobby();
+    el('adminView').classList.remove('is-hidden');
+    document.body.classList.remove('tut-landscape', 'game-landscape');
+    if (roomId || (state.room && state.room.roomId)) {
+      el('adminRoomId').value = String(roomId || state.room.roomId);
+    }
+    setMessage(el('adminMessage'), '', null);
+  }
+
+  /** 读取服务端权威房间数据并渲染座位表。 */
+  async function loadAdminRoom() {
+    const roomId = el('adminRoomId').value.trim();
+    if (!roomId) { setMessage(el('adminMessage'), '请输入房间 id', 'error'); return; }
+    try {
+      const data = await api('/api/admin/room?roomId=' + encodeURIComponent(roomId));
+      state.adminRoom = data.room;
+      renderAdminRoom();
+      setMessage(el('adminMessage'), '房间已读取', 'ok');
+    } catch (err) { setMessage(el('adminMessage'), err.message || '读取失败', 'error'); }
+  }
+
+  function renderAdminRoom() {
+    const room = state.adminRoom;
+    if (!room) return;
+    el('adminRoomInfo').textContent = '模式：' + (room.mode || '—') + ' · 阶段：' + (room.phase || '—')
+      + ' · 玩家 ' + ((room.players || []).length) + ' 人';
+    el('adminRoomRows').innerHTML = (room.players || []).map(function (p) {
+      return '<div class="admin-room-row">'
+        + '<span>座位 ' + Number(p.seat) + ' · ' + escapeHtml(p.name) + (p.isBot ? '（人机）' : '')
+        + ' · 血量 ' + Number(p.hp) + '/' + Number(p.maxHp) + ' · 手牌 ' + Number(p.handCount) + ' 张</span>'
+        + '<button type="button" class="soc-btn" data-admin-seat="' + Number(p.seat) + '">选为调试目标</button></div>';
+    }).join('');
+    el('adminSeat').innerHTML = (room.players || []).map(function (p) {
+      return '<option value="' + Number(p.seat) + '">座位 ' + Number(p.seat) + ' · ' + escapeHtml(p.name) + '</option>';
+    }).join('');
+    el('adminRoomRows').querySelectorAll('[data-admin-seat]').forEach(function (btn) {
+      btn.addEventListener('click', function () { el('adminSeat').value = btn.getAttribute('data-admin-seat'); });
+    });
+  }
+
+  /** 调用 /api/admin/debug：服务端写日志 + 播报邮件 + 补偿邮件，前端只负责展示结果。 */
+  async function adminDebug(patch) {
+    const roomId = el('adminRoomId').value.trim();
+    if (!roomId) { setMessage(el('adminMessage'), '请输入房间 id', 'error'); return; }
+    const body = Object.assign({ roomId: roomId, targetSeat: Number(el('adminSeat').value) }, patch || {});
+    try {
+      await api('/api/admin/debug', { method: 'POST', body: body });
+      setMessage(el('adminMessage'), '调试完成，播报与补偿邮件已发送。', 'ok');
+      await loadAdminRoom();
+    } catch (err) { setMessage(el('adminMessage'), err.message || '调试失败', 'error'); }
+  }
+
+  /** 管理员后台的三类记录：举报 / 作弊标记 / 调试日志。 */
+  async function loadAdminRecords(kind) {
+    const routes = {
+      reports: ['/api/admin/reports', 'reports'],
+      flags: ['/api/admin/cheat-flags', 'flags'],
+      logs: ['/api/admin/debug-logs', 'logs'],
+    };
+    const cfg = routes[kind];
+    if (!cfg) return;
+    const box = el('adminLog');
+    box.textContent = '加载中…';
+    try {
+      const data = await api(cfg[0]);
+      const rows = data[cfg[1]] || [];
+      if (!rows.length) { box.textContent = '暂无记录。'; return; }
+      box.innerHTML = rows.slice(0, 40).map(function (r) {
+        const when = r.createdAt ? new Date(Number(r.createdAt)).toLocaleString('zh-CN') : '';
+        const who = r.username || r.reporterName || r.targetName || ('用户#' + (r.userId || r.adminId || ''));
+        return '<div>' + escapeHtml(when) + ' · ' + escapeHtml(who) + ' · '
+          + escapeHtml(r.reason || r.action || r.subject || '') + ' · '
+          + escapeHtml(r.detail || r.mode || '') + '</div>';
+      }).join('');
+    } catch (err) { box.textContent = err.message || '加载失败'; }
+  }
+
   function mailModal() { return el('mailModal'); }
 
   /** 拉取未读数，更新主界面邮件角标。 */
@@ -6396,6 +7175,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
   /* 主界面 / 商店事件绑定 */
   el('enterLobby').addEventListener('click', function () { showHub(); });
   hub.mail.addEventListener('click', openMail);
+  el('hubSettings').addEventListener('click', openSettings);
   el('mailClose').addEventListener('click', function () { mailModal().classList.add('is-hidden'); });
   hub.match.addEventListener('click', function () { showLobbyAs(false); });
   hub.ranked.addEventListener('click', function () { showLobbyAs(true); });
@@ -6403,6 +7183,61 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
   hub.tzt.addEventListener('click', function () { window.open('tzt.html', '_blank'); });
   hub.logout.addEventListener('click', doLogout);
   shop.back.addEventListener('click', function () { showHub(); });
+
+  /* 好友 / 私聊 / 举报 / 管理员事件绑定 */
+  hub.social = el('hubSocial');
+  if (hub.social) hub.social.addEventListener('click', function () { openSocial('friends'); });
+  el('socialClose').addEventListener('click', function () { el('socialModal').classList.add('is-hidden'); });
+  el('socialModal').addEventListener('click', function (event) {
+    if (event.target === el('socialModal')) el('socialModal').classList.add('is-hidden');
+  });
+  ['Friends', 'Pending', 'Search'].forEach(function (name) {
+    el('socTab' + name).addEventListener('click', function () {
+      state.socialTab = name.toLowerCase();
+      updateSocialTabs();
+      loadSocialTab();
+    });
+  });
+  el('chatClose').addEventListener('click', function () { el('chatModal').classList.add('is-hidden'); });
+  el('chatModal').addEventListener('click', function (event) {
+    if (event.target === el('chatModal')) el('chatModal').classList.add('is-hidden');
+  });
+  el('chatForm').addEventListener('submit', function (event) { event.preventDefault(); sendChat(); });
+  el('reportClose').addEventListener('click', function () { el('reportModal').classList.add('is-hidden'); });
+  el('reportCancel').addEventListener('click', function () { el('reportModal').classList.add('is-hidden'); });
+  el('reportModal').addEventListener('click', function (event) {
+    if (event.target === el('reportModal')) el('reportModal').classList.add('is-hidden');
+  });
+  el('reportSubmit').addEventListener('click', submitReport);
+  if (el('gameSocialBtn')) el('gameSocialBtn').addEventListener('click', function () { openSocial('friends'); });
+  if (el('gameAdminBtn')) el('gameAdminBtn').addEventListener('click', function () {
+    openAdminPage((state.room && state.room.roomId) || '');
+  });
+  if (el('hubAdmin')) el('hubAdmin').addEventListener('click', function () { openAdminPage(); });
+  el('adminPlay').addEventListener('click', function () { showHub(); });
+  el('adminBackHub').addEventListener('click', function () { showHub(); });
+  el('adminLogout').addEventListener('click', doLogout);
+  el('adminLoadRoom').addEventListener('click', loadAdminRoom);
+  el('adminSetHp').addEventListener('click', function () {
+    adminDebug({ hp: Number(el('adminHp').value) });
+  });
+  el('adminSetHand').addEventListener('click', function () {
+    const raw = el('adminHand').value.trim();
+    if (!raw) { setMessage(el('adminMessage'), '请输入卡 id（逗号分隔）', 'error'); return; }
+    adminDebug({ hand: raw.split(/[,，\s]+/).filter(Boolean) });
+  });
+  el('adminQuickFull').addEventListener('click', function () {
+    const seat = Number(el('adminSeat').value);
+    const p = state.adminRoom && state.adminRoom.players && state.adminRoom.players[seat];
+    if (!p) { setMessage(el('adminMessage'), '请先读取房间', 'error'); return; }
+    adminDebug({ hp: Number(p.maxHp) });
+  });
+  el('adminQuickOne').addEventListener('click', function () { adminDebug({ hp: 1 }); });
+  el('adminQuickEmpty').addEventListener('click', function () { adminDebug({ hand: [] }); });
+  el('adminLoadReports').addEventListener('click', function () { loadAdminRecords('reports'); });
+  el('adminLoadFlags').addEventListener('click', function () { loadAdminRecords('flags'); });
+  el('adminLoadLogs').addEventListener('click', function () { loadAdminRecords('logs'); });
+
   /* 弃牌堆弹窗事件绑定 */
   discard.btn.addEventListener('click', openDiscardModal);
   discard.close.addEventListener('click', closeDiscardModal);
@@ -6433,9 +7268,28 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     state.lobbyChar = 'kunkun';
     renderLobby();
   });
-  lobby.quick.addEventListener('click', quickMatch);
-  lobby.create.addEventListener('click', createRoom);
-  lobby.join.addEventListener('click', joinRoom);
+  // 先选模式、再选角色：所有开局入口统一先弹角色选择框。
+  lobby.quick.addEventListener('click', function () { askCharacter('quick'); });
+  if (el('lobbySolo')) el('lobbySolo').addEventListener('click', function () { askCharacter('solo'); });
+  lobby.create.addEventListener('click', function () { askCharacter('create'); });
+  lobby.join.addEventListener('click', function () { askCharacter('join'); });
+  el('heroLururenjia').addEventListener('click', function () {
+    state.lobbyChar = 'lururenjia';
+    el('heroLururenjia').classList.add('is-active');
+    el('heroKunkun').classList.remove('is-active');
+  });
+  el('heroKunkun').addEventListener('click', function () {
+    if (state.unlockedCharacters.indexOf('kunkun') < 0) return;
+    state.lobbyChar = 'kunkun';
+    el('heroKunkun').classList.add('is-active');
+    el('heroLururenjia').classList.remove('is-active');
+  });
+  el('heroClose').addEventListener('click', closeHeroModal);
+  el('heroCancel').addEventListener('click', closeHeroModal);
+  el('heroConfirm').addEventListener('click', confirmHero);
+  el('heroModal').addEventListener('click', function (event) {
+    if (event.target === el('heroModal')) closeHeroModal();
+  });
   lobby.start.addEventListener('click', startRoom);
   lobby.back.addEventListener('click', async function () { await cancelLobbyIfAny(); showProfile(currentUser); });
   /* 房间事件绑定 */
