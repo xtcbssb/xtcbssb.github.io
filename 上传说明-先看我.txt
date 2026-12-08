@@ -1,53 +1,77 @@
-《三国傻》官网改版 · 上传说明
+《三国傻》官网多页面版 · 上传说明
 ================================================
 
 一、这次改了什么
 ------------------------------------------------
-  1. 主页（仓库根目录 index.html）从「游戏页」改成「官网介绍页」。
-     包含：游戏介绍、玩法模式、新手教程、游戏历史、下载区、用户协议、开发者。
-     开发者署名：xtcbssb · 哔哩哔哩 @小天才不是手表_QAQ
-  2. 游戏搬到了 /play 目录：https://xtcbssb.github.io/play
-     点官网的「开玩 / 直接网页开玩」按钮即可进入，仍是同一域名。
-  3. 旧版本目录已加「旧版-」前缀保留：旧版-电脑前端 / 旧版-电脑后端 /
-     旧版-手机前端 / 旧版-手机后端。
-  4. 顺手修了两个云端 bug：
-     - 快速匹配提示「登录已过期」：旧前端没发 X-SGS-Token，新版已带。
-     - 注册页点《用户协议》退不出来：新增 × / 点遮罩 / Esc 关闭。
+  1. 官网改成多页面，不再把所有东西塞在一页：
+     index.html      首页（游戏介绍 + 直接播放宣传片）
+     modes.html      玩法模式
+     guide.html      新手教程
+     history.html    游戏历史
+     download.html   下载区（电脑 exe / 手机 apk / 宣传片）
+     agreement.html  完整用户协议（游戏内七条原文，一字不漏）
+     dev.html        开发者（xtcbssb · B站 @小天才不是手表_QAQ）
+     site.css        多页共用样式
+     poster.jpg      宣传片封面
+  2. 首页和下载页都能直接播放宣传片，视频文件在 download/三国傻宣传片.mp4。
+  3. 游戏仍在 /play：https://xtcbssb.github.io/play
+     点官网「开玩 / 网页开玩」按钮即可进入，仍是同一域名。
+  4. 找回密码新增「查看我的密保问题」按钮。
+     填账号 + 注册邮箱后点一下，就会显示你注册时选的问题；
+     老账号没设密保的，会提示改用「段位,傻币数」兜底。
+     —— 这个修复需要同时更新前端和后端，见第四节。
 
-二、怎么上传（重要）
+二、怎么上传前端（GitHub Pages）
 ------------------------------------------------
-  把「官网部署」文件夹里的【全部内容】上传到 GitHub 仓库根目录
-  （就是 xtcbssb.github.io 那个仓库），覆盖同名文件。
+  把「官网部署」文件夹里的【全部内容】上传到仓库根目录
+  （xtcbssb.github.io 那个仓库），覆盖同名文件。
 
   传完后的仓库结构应该是：
-    index.html              ← 官网首页（新的）
-    logo.png                ← 官网 logo
-    play/                   ← 整个文件夹一起传
-      index.html            ← 游戏页（原样搬过来的单文件版）
-      config.js             ← 独立页共用配置（后端地址 + 分享码）
+    index.html / modes.html / guide.html / history.html
+    download.html / agreement.html / dev.html
+    site.css / poster.jpg / logo.png
+    play/                    ← 整个文件夹一起传
+      index.html             ← 游戏页（已含密保问题查询按钮）
+      config.js              ← 后端地址 + 分享码
       tzt.html / tzt.js / tzt.css
       market.html / market.js / market.css
       styles.css / bgm.js
-      assets/               ← 游戏图片音频，整个文件夹
+      assets/                ← 图片音频，整个文件夹
     download/
       三国傻-电脑客户端.exe
       三国傻-手机客户端.apk
       三国傻宣传片.mp4
 
   注意：
-  - 不要只传 index.html，play 和 download 两个文件夹也要一起传，
-    否则「开玩」按钮和下载按钮会 404。
+  - 不要只传 index.html，其它 html、site.css、play 和 download 都要传，
+    否则导航、视频、游戏页和下载按钮会 404。
   - 上传后 Ctrl+F5 强刷一次，避免 GitHub Pages 的 10 分钟缓存让你看到旧页。
 
-三、关于 GitHub 重置链接
+三、关于 GitHub 重置链接 / 换域名
 ------------------------------------------------
-  如果 GitHub 给你的 Pages 地址变了（不再是 xtcbssb.github.io），
-  游戏和官网仍然能用：所有链接都是相对路径，会自动跟着新域名走。
-  唯一需要改的是「后端地址」，在 play/index.html 里搜 DEFAULT_BACKEND，
-  以及 play/config.js 里的 DEFAULT_BACKEND —— 这两个仍是原来的
-  WorkBuddy 后端地址，没有变。
+  官网所有内部链接都是相对路径，会自动跟随新域名。
+  只有后端地址是写死的：
+    play/index.html 里的 DEFAULT_BACKEND
+    play/config.js 里的 DEFAULT_BACKEND
+  目前仍是 WorkBuddy 云端后端，没有变。
 
-四、云端后端（没动，仍可用）
+四、云端后端也要重新部署（重要）
 ------------------------------------------------
-  https://sanguosha-backend.app.workbuddy.host
-  分享码：RESH73FFX4
+  找回密码新增了接口：POST /api/recover-question
+  只返回密保问题文本，不返回答案；必须同时提供正确的账号名 + 邮箱。
+
+  已更新的后端文件在：
+    D:\xiazai\sanguosha-backend\server.js
+  请用这个文件夹重新部署一次 WorkBuddy 后端。
+  部署后链接和分享码保持不变：
+    https://sanguosha-backend.app.workbuddy.host
+    分享码：RESH73FFX4
+
+  如果只更新前端、不更新后端，点「查看我的密保问题」会提示
+  「接口不存在」或 404。前端和后端都更新后才能正常显示问题。
+
+五、本地测试过的链路
+------------------------------------------------
+  注册（带密保） → 查询密保问题 → 答对答案重置密码 → 新密码登录：通过
+  老账号无密保 → 查询返回 hasSecurity:false → 用「段位,傻币数」重置：通过
+  账号对但邮箱错 → 返回「账号或邮箱不匹配」，不泄露问题：通过

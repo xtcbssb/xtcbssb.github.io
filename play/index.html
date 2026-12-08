@@ -1954,11 +1954,14 @@ body.tut-landscape .card-inner { display: block; }
 /* 卡片放大填满各自列：模式卡纵向撑满、角色卡撑满、动作卡横向铺开。 */
 /* 模式按钮常驻可见：紧凑网格铺开，不在按钮区内滚动。 */
 #lobbyView .lobby-modes {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 8px; align-content: start; overflow: visible;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: 6px; align-content: start; overflow: visible;
 }
 #lobbyView .lobby-modes .lobby-mode {
-  min-height: 0; max-width: 100%; padding: 8px 10px; box-sizing: border-box;
+  min-height: 0; max-width: 100%; padding: 6px 8px; box-sizing: border-box;
+}
+#lobbyView .lobby-modes .lobby-mode-desc {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 #lobbyView .lobby-chars { display: flex; flex: 1; min-height: 0; }
 #lobbyView .lobby-chars .lobby-char { flex: 1; }
@@ -3105,6 +3108,31 @@ button, input, select, textarea { touch-action: manipulation; }
                 <span class="lobby-mode-num">1v1</span>
                 <span class="lobby-mode-desc">双方4血无技能。每回合选打自己或对方，翻牌：肘击掉1血，闪现抽1牌+1技能牌。技能牌有爸爸的雷达和红温。</span>
               </button>
+              <button type="button" class="lobby-mode" id="lobbyModeFocus" data-mode="focus">
+                <span class="lobby-mode-cap">焦点争夺战</span>
+                <span class="lobby-mode-num">8人 · 4队2v2</span>
+                <span class="lobby-mode-desc">随机刷新焦点，每队先打2张跑占领；占领期间每回合+1分，击杀也+1分，先6分获胜。</span>
+              </button>
+              <button type="button" class="lobby-mode" id="lobbyModeChase" data-mode="chase">
+                <span class="lobby-mode-cap">2V2追击战</span>
+                <span class="lobby-mode-num">4人 · 攻守</span>
+                <span class="lobby-mode-desc">守方每人打3张跑撤退且不可复活；攻方消灭守方获胜，自己死亡等2回合无限复活。</span>
+              </button>
+              <button type="button" class="lobby-mode" id="lobbyModeBomber" data-mode="bomber">
+                <span class="lobby-mode-cap">炸弹狂魔</span>
+                <span class="lobby-mode-num">5人 · 隐藏身份</span>
+                <span class="lobby-mode-desc">全员3血无技能。随机一人是炸弹狂魔；用制造炸弹传炸弹，3回合后持有者直接淘汰。对手牌数与出牌全隐藏。</span>
+              </button>
+              <button type="button" class="lobby-mode" id="lobbyModeDemolish" data-mode="demolish">
+                <span class="lobby-mode-cap">爆破之王</span>
+                <span class="lobby-mode-num">6人 · 3V3攻守</span>
+                <span class="lobby-mode-desc">攻方随机一人打2张跑安放炸弹；守方每人独立打3张跑拆弹。只能看友方手牌数，看不到敌人出牌。</span>
+              </button>
+              <button type="button" class="lobby-mode" id="lobbyModeHunt" data-mode="hunt">
+                <span class="lobby-mode-cap">2V1追捕战</span>
+                <span class="lobby-mode-num">3人 · 追捕</span>
+                <span class="lobby-mode-desc">逃跑者每人3张跑逃离；追捕者手牌+1、打相同的跑可反制并造成2伤，死后等2回合复活一次。</span>
+              </button>
             </div>
             <div class="battle-players-picker is-hidden" id="battlePlayersPicker">
               <span class="battle-players-label">吃鸡人数：</span>
@@ -3769,6 +3797,11 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     modeBlitz: el('lobbyModeBlitz'),
     modeBattle: el('lobbyModeBattle'),
     modeDuel: el('lobbyModeDuel'),
+    modeFocus: el('lobbyModeFocus'),
+    modeChase: el('lobbyModeChase'),
+    modeBomber: el('lobbyModeBomber'),
+    modeDemolish: el('lobbyModeDemolish'),
+    modeHunt: el('lobbyModeHunt'),
     battlePlayersPicker: el('battlePlayersPicker'),
     charLururenjia: el('lobbyCharLururenjia'),
     quick: el('lobbyQuick'),
@@ -5213,6 +5246,9 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
 
   /* ---------------- 大厅与对战 ---------------- */
 
+  /** 两张模式专用卡用内联 SVG 卡面，避免前端上传时漏传图片资源。 */
+  const CARD_SVG_BOMB = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="247" height="335"><rect width="247" height="335" rx="16" fill="#26202a"/><rect x="8" y="8" width="231" height="319" rx="14" fill="none" stroke="#fff" stroke-width="4"/><rect x="16" y="16" width="215" height="46" fill="#141418"/><text x="123" y="47" font-size="30" font-weight="bold" fill="#ffeb78" text-anchor="middle">炸弹</text><circle cx="123" cy="168" r="58" fill="#121214" stroke="#ff5a3c" stroke-width="7"/><path d="M151 111 L183 76 L209 84" stroke="#ffb446" stroke-width="9" fill="none"/><circle cx="207" cy="82" r="11" fill="#ff7828"/><circle cx="98" cy="143" r="12" fill="#5a5a60"/><text x="123" y="294" font-size="17" fill="#ddd" text-anchor="middle">无效果描述</text></svg>');
+  const CARD_SVG_MAKEBOMB = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="247" height="335"><rect width="247" height="335" rx="16" fill="#1c2430"/><rect x="8" y="8" width="231" height="319" rx="14" fill="none" stroke="#fff" stroke-width="4"/><rect x="16" y="16" width="215" height="46" fill="#141418"/><text x="123" y="47" font-size="26" font-weight="bold" fill="#a0dcff" text-anchor="middle">制造炸弹</text><circle cx="123" cy="170" r="52" fill="#121214" stroke="#5abeFF" stroke-width="7"/><path d="M148 118 L175 90" stroke="#ffb446" stroke-width="8" fill="none"/><circle cx="177" cy="88" r="10" fill="#ff7828"/><path d="M103 170 H143 M123 150 V190" stroke="#fff" stroke-width="8"/><text x="123" y="294" font-size="14" fill="#d2e1f0" text-anchor="middle">狂魔制造炸弹 / 其他人偷偷摸牌</text></svg>');
   /** 客户端卡牌展示信息（与服务端 src/cards.js 保持一致）。卡面图由 JS 配合 TUT_ASSET 动态注入，index.html 不新增资源引用。能量系统已删除，一回合一张牌。 */
   const CLIENT_CARDS = {
     elbow: { name: '肘击', desc: '造成 2 点伤害', target: 'enemy', image: 'card-elbow.png' },
@@ -5223,10 +5259,16 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     kaihe: { name: '开盒', desc: '对自己造成1点伤害，对敌人造成3点伤害。', target: 'enemy', image: 'card-kaihe.png' },
     hongwen: { name: '红温', desc: '下个回合伤害乘2。', target: 'self', image: 'card-hongwen.png' },
     pao: { name: '跑', desc: '', target: 'none', image: 'card-pao.png' },
+    bomb: { name: '炸弹', desc: '在自己的回合传给任意玩家；倒计时到点淘汰持有者', target: 'player', image: CARD_SVG_BOMB },
+    makebomb: { name: '制造炸弹', desc: '炸弹狂魔：给目标一张炸弹；其他人：狂魔抽一张牌', target: 'player', image: CARD_SVG_MAKEBOMB },
   };
   /** @param {string} cid 卡牌 id。 @returns {Record<string, unknown>} 卡牌展示信息。 */
   function cardInfo(cid) {
     return CLIENT_CARDS[cid] || { name: cid, desc: '', target: 'enemy', image: null };
+  }
+  /** 卡面 src：内联 data URL 直用，其余走素材目录。 */
+  function cardImageSrc(c) {
+    return c && c.image && c.image.indexOf('data:') === 0 ? c.image : TUT_ASSET + (c && c.image || '');
   }
   /** @param {string} id 角色 id。 @returns {string} 角色中文名。 */
   function charDisplayName(id) {
@@ -5241,7 +5283,21 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     if (mode === 'blitz') return '2v2 闪击战';
     if (mode === 'battle') return '吃鸡大战';
     if (mode === 'duel') return '死亡大决斗';
+    if (mode === 'focus') return '焦点争夺战';
+    if (mode === 'chase') return '2V2追击战';
+    if (mode === 'bomber') return '炸弹狂魔';
+    if (mode === 'demolish') return '爆破之王';
+    if (mode === 'hunt') return '2V1追捕战';
     return '1v1v1 猛攻';
+  }
+  /** 焦点与追捕战固定排位；其余新模式与大决斗固定娱乐。 */
+  const RANKED_ONLY_MODES = ['focus', 'hunt'];
+  const CASUAL_ONLY_MODES = ['duel', 'chase', 'bomber', 'demolish'];
+  /** @param {string} mode 模式 id。 @returns {'classic'|'ranked'} 实际队列类型。 */
+  function effectiveQueueType(mode) {
+    if (RANKED_ONLY_MODES.indexOf(mode) >= 0) return 'ranked';
+    if (CASUAL_ONLY_MODES.indexOf(mode) >= 0) return 'classic';
+    return state.queueType === 'ranked' ? 'ranked' : 'classic';
   }
   /** @param {string} s 文本。 @returns {string} 转义后的 HTML 安全文本。 */
   function escapeHtml(s) {
@@ -5438,7 +5494,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
         for (const cid of list) {
           const ci = cardInfo(cid);
           const img = ci.image
-            ? '<img class="discard-card-img" src="' + TUT_ASSET + ci.image + '" alt="' + escapeHtml(ci.name) + '">'
+            ? '<img class="discard-card-img" src="' + cardImageSrc(ci) + '" alt="' + escapeHtml(ci.name) + '">'
             : '';
           html += '<span class="discard-card">' + img
             + '<span class="discard-card-name">' + escapeHtml(ci.name) + '</span></span>';
@@ -5475,6 +5531,11 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     lobby.modeBlitz.classList.toggle('is-active', state.lobbyMode === 'blitz');
     lobby.modeBattle.classList.toggle('is-active', state.lobbyMode === 'battle');
     if (lobby.modeDuel) lobby.modeDuel.classList.toggle('is-active', state.lobbyMode === 'duel');
+    if (lobby.modeFocus) lobby.modeFocus.classList.toggle('is-active', state.lobbyMode === 'focus');
+    if (lobby.modeChase) lobby.modeChase.classList.toggle('is-active', state.lobbyMode === 'chase');
+    if (lobby.modeBomber) lobby.modeBomber.classList.toggle('is-active', state.lobbyMode === 'bomber');
+    if (lobby.modeDemolish) lobby.modeDemolish.classList.toggle('is-active', state.lobbyMode === 'demolish');
+    if (lobby.modeHunt) lobby.modeHunt.classList.toggle('is-active', state.lobbyMode === 'hunt');
     // 吃鸡大战人数选择器：只在选中吃鸡模式时显示
     lobby.battlePlayersPicker.classList.toggle('is-hidden', state.lobbyMode !== 'battle');
     lobby.battlePlayersPicker.querySelectorAll('.battle-players-btn').forEach(function (btn) {
@@ -5491,10 +5552,18 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     lobby.charKunkunLock.textContent = kunkunUnlocked ? '已解锁' : '未解锁';
     lobby.userName.textContent = currentUser && currentUser.username ? currentUser.username : '—';
     lobby.userEmail.textContent = currentUser && currentUser.email ? currentUser.email : '—';
-    if (state.lobbyMode === 'duel') {
-      lobby.rulesSummary.textContent = '【娱乐模式 · 无排位】双方 4 血 / 翻牌对决 / 技能牌：雷达与红温';
+    const modeSummaries = {
+      duel: '【娱乐模式 · 无排位】双方 4 血 / 翻牌对决 / 技能牌：雷达与红温',
+      focus: '【排位赛】8人4队 · 先2张跑占焦点 · 先6分队胜',
+      chase: '【娱乐模式 · 无排位】守方每人3张跑撤退 · 攻方等2回合无限复活',
+      bomber: '【娱乐模式 · 无排位】全员3血无技能 · 炸弹3回合引爆 · 身份与牌数全隐藏',
+      demolish: '【娱乐模式 · 无排位】攻方2跑安放 · 守方每人3跑拆弹 · 隐藏对手信息',
+      hunt: '【排位赛】追捕者手牌+1 · 逃跑者血量-1 · 打相同的跑可反制追捕',
+    };
+    if (modeSummaries[state.lobbyMode]) {
+      lobby.rulesSummary.textContent = modeSummaries[state.lobbyMode];
     } else {
-      lobby.rulesSummary.textContent = (state.queueType === 'ranked' ? '【排位赛】' : '【经典匹配】')
+      lobby.rulesSummary.textContent = (effectiveQueueType(state.lobbyMode) === 'ranked' ? '【排位赛】' : '【经典匹配】')
         + ' 开局 ' + DEFAULT_RULES.startingHand + ' 张 / 每回合抽 '
         + DEFAULT_RULES.drawPerTurn + ' 张 / ' + DEFAULT_RULES.maxHp + ' 血';
     }
@@ -5615,8 +5684,11 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
   function renderRoom(snap) {
     const isPrivate = Boolean(snap.isPrivate);
     const isHost = isPrivate && snap.you === snap.hostSeat;
-    const seats = snap.mode === 'melee' ? 6 : (snap.mode === 'blitz' ? 4
-      : (snap.mode === 'battle' ? (snap.rules && snap.rules.battlePlayers || 4) : 3));
+    const seatCounts = {
+      rush: 3, melee: 6, blitz: 4, battle: (snap.rules && snap.rules.battlePlayers) || 4,
+      duel: 2, focus: 8, chase: 4, bomber: 5, demolish: 6, hunt: 3,
+    };
+    const seats = seatCounts[snap.mode] || 3;
     const players = Array.isArray(snap.players) ? snap.players : [];
 
     room.mode.textContent = roomModeName(snap.mode);
@@ -5639,7 +5711,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
 
     // 角色选择：仅等待阶段显示，死亡大决斗固定无技能角色不显示。
     const me = players.find(function (p) { return p && p.seat === snap.you; }) || null;
-    const showChars = snap.phase === 'lobby' && snap.mode !== 'duel' && !!me && !me.isBot;
+    const showChars = snap.phase === 'lobby' && snap.mode !== 'duel' && snap.mode !== 'bomber' && !!me && !me.isBot;
     room.charPicker.classList.toggle('is-hidden', !showChars);
     if (showChars) {
       const unlocked = state.unlockedCharacters || [];
@@ -5882,6 +5954,11 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
   /** 单个玩家卡牌。 @param {Record<string, any>} p 玩家。 @param {number} me 我的座位。 @param {boolean} myTurn 是否轮到我。 @param {number} turnSeat 当前行动座位。 @returns {string} */
   function playerCard(p, me, myTurn, turnSeat) {
     const isYou = p.seat === me;
+    const curSnap = state.snap;
+    const myTeam = curSnap && curSnap.players[me] ? curSnap.players[me].team : -1;
+    const hiddenCards = curSnap && (curSnap.mode === 'bomber' || curSnap.mode === 'demolish');
+    const hideHand = hiddenCards && !isYou
+      && !(curSnap.mode === 'demolish' && myTeam >= 0 && p.team === myTeam);
     const cls = ['game-player'];
     if (!p.alive) cls.push('is-dead');
     if (isYou) cls.push('is-you');
@@ -5925,9 +6002,12 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     let blitzBadge = '';
     if (p.role === 'attacker') blitzBadge += '<span class="blitz-role atk">攻方</span>';
     else if (p.role === 'defender') blitzBadge += '<span class="blitz-role def">守方</span>';
-    if (!p.alive) blitzBadge += '<span class="blitz-dead">' + (p.role ? '待复活' : '已淘汰') + '</span>';
+    else if (p.role === 'hunter') blitzBadge += '<span class="blitz-role atk">追捕者</span>';
+    else if (p.role === 'runner') blitzBadge += '<span class="blitz-role def">逃跑者</span>';
+    if (curSnap && curSnap.mode === 'focus') blitzBadge += '<span class="blitz-role def">队伍 ' + p.team + '</span>';
+    if (p.escaped) blitzBadge += '<span class="blitz-role atk">已撤离</span>';
+    if (!p.alive && !p.escaped) blitzBadge += '<span class="blitz-dead">' + (p.role ? '待复活' : '已淘汰') + '</span>';
     // 吃鸡大战：本回合躲毒标记 + 击杀数
-    const curSnap = state.snap;
     if (curSnap && curSnap.mode === 'battle' && curSnap.battle) {
       const kills = curSnap.battle.kills[p.seat] || 0;
       if (kills > 0) blitzBadge += '<span class="battle-kills">🗡' + kills + '</span>';
@@ -5940,9 +6020,9 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       + '<div class="game-p-hearts">' + hearts + '</div>'
       + '<div class="game-p-hpbar"><span class="game-p-hpbar-fill" style="width:' + (maxHp ? hp / maxHp * 100 : 0) + '%"></span></div>'
       + hpSpan
-      + '<span class="game-p-hand">手牌 ' + (p.handCount || 0) + '</span>'
-      + (p.block > 0 ? '<span class="game-p-block">盾 ' + p.block + '</span>' : '')
-      + (p.dodge > 0 ? '<span class="game-p-dodge">闪现 ' + p.dodge + '</span>' : '')
+      + (hideHand ? '' : '<span class="game-p-hand">手牌 ' + (p.handCount || 0) + '</span>')
+      + (!hideHand && p.block > 0 ? '<span class="game-p-block">盾 ' + p.block + '</span>' : '')
+      + (!hideHand && p.dodge > 0 ? '<span class="game-p-dodge">闪现 ' + p.dodge + '</span>' : '')
       + '<span class="game-p-played">' + played + '</span>'
       // 眩晕＝目标跳过下一回合；旧快照无 stunTurns 字段时按 0 处理，不显示标记。
       + (Number(p.stunTurns) > 0 ? '<span class="game-p-stun">眩晕</span>' : '')
@@ -5974,7 +6054,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       ? '对 ' + escapeHtml(play.targetName) + ' 使用'
       : '使用';
     const cardImg = ci.image
-      ? '<img class="game-play-flash-img" src="' + TUT_ASSET + ci.image + '" alt="' + escapeHtml(ci.name) + '">'
+      ? '<img class="game-play-flash-img" src="' + cardImageSrc(ci) + '" alt="' + escapeHtml(ci.name) + '">'
       : '';
     playFlashEl.innerHTML = '<div class="game-play-flash-card">'
       + '<div class="game-play-flash-who">' + escapeHtml(who) + ' ' + sub + '</div>'
@@ -6051,6 +6131,47 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     }).join('');
   }
 
+  /** 新模式的顶部状态条：直接复用闪击战的状态条样式，避免新增图片资源。 */
+  function newModeBar(snap) {
+    let html = '<div class="blitz-bar">';
+    if (snap.mode === 'focus' && snap.focus) {
+      const f = snap.focus;
+      const scoreText = [0, 1, 2, 3].map(function (t) {
+        return '队' + t + ' ' + (f.scores[t] || 0) + '分';
+      }).join(' · ');
+      html += '<span class="blitz-item blitz-points">焦点积分 ' + scoreText + '</span>'
+        + '<span class="blitz-item blitz-manual">占领：队伍 ' + (f.ownerTeam < 0 ? '无人' : f.ownerTeam)
+        + ' · 进度 ' + (((f.progress && f.progress[f.ownerTeam >= 0 ? f.ownerTeam : 0]) || 0) + '/' + f.paoToCapture) + '</span>'
+        + '<span class="blitz-item blitz-round">刷新倒计时 ' + f.refreshIn + ' 轮 · 回合 ' + snap.turn + '</span>';
+    } else if (snap.mode === 'chase' && snap.chase) {
+      const c = snap.chase;
+      const progress = Object.keys(c.retreats).map(function (s) {
+        return '座' + s + ' ' + c.retreats[s] + '/' + c.paoToEscape;
+      }).join(' · ');
+      html += '<span class="blitz-item">' + (progress || '守方尚未撤退') + '</span>'
+        + '<span class="blitz-item">攻方等待复活 ' + c.reviveQueue.length + ' 人</span>'
+        + '<span class="blitz-item blitz-round">回合 ' + snap.turn + '</span>';
+    } else if (snap.mode === 'bomber') {
+      const b = snap.bomber || {};
+      html += '<span class="blitz-item">' + (b.isBomber ? '你是炸弹狂魔' : '身份未知') + '</span>'
+        + '<span class="blitz-item">' + (b.bombMine ? '你持有炸弹 · 还剩 ' + b.fuseLeft + ' 回合' : '炸弹去向未知') + '</span>'
+        + '<span class="blitz-item blitz-round">回合 ' + snap.turn + '</span>';
+    } else if (snap.mode === 'demolish' && snap.demolish) {
+      const d = snap.demolish;
+      let progress = d.planted ? '炸弹已安放' : '炸弹未安放';
+      if (d.plantProgress != null) progress += ' · 你的安放进度 ' + d.plantProgress + '/' + d.plantToWin;
+      if (d.defuseProgress) progress += ' · 你的拆弹进度 ' + d.defuseProgress.count + '/' + d.defuseToWin;
+      html += '<span class="blitz-item">' + progress + '</span>'
+        + '<span class="blitz-item blitz-round">回合 ' + snap.turn + '</span>';
+    } else if (snap.mode === 'hunt' && snap.hunt) {
+      const h = snap.hunt;
+      html += '<span class="blitz-item">追捕者 座位' + h.hunterSeat + '</span>'
+        + '<span class="blitz-item">可追捕的跑 ' + h.pendingPao + ' 张</span>'
+        + '<span class="blitz-item">已逃离 ' + h.escaped.length + ' 人 · 复活' + (h.hunterRevived ? '已用' : '可用') + '</span>';
+    }
+    return html + '</div>';
+  }
+
   /** 绘制对战棋盘（玩家 / 阵营 / 牌堆 / 行动提示）。 @param {Record<string, any>} snap 快照。 @returns {void} */
   function renderGameBoard(snap) {
     const me = snap.you;
@@ -6064,8 +6185,37 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       + '<span class="game-discard-count">弃牌 ' + ((mePlayer && mePlayer.discardCount) || 0) + '</span>'
       + '</div>';
     let html = '';
+    const newModes = ['focus', 'chase', 'bomber', 'demolish', 'hunt'];
+    if (newModes.indexOf(snap.mode) >= 0) {
+      html += newModeBar(snap);
+      if (snap.mode === 'focus') {
+        html += '<div class="game-teams">';
+        for (let t = 0; t < 4; t += 1) {
+          const members = snap.players.filter(function (p) { return p.team === t; });
+          html += '<div class="game-team"><span class="game-team-label">队伍 ' + t + '</span>'
+            + '<div class="game-team-players">'
+            + members.map(function (p) { return playerCard(p, me, myTurn, snap.turnSeat); }).join('')
+            + '</div></div>';
+          if (t === 0) html += deckWrap;
+        }
+        html += '</div>';
+      } else if (snap.mode === 'chase' || snap.mode === 'demolish') {
+        html += '<div class="game-teams">';
+        [[0, '攻方'], [1, '守方']].forEach(function (pair) {
+          const members = snap.players.filter(function (p) { return p.team === pair[0]; });
+          html += '<div class="game-team"><span class="game-team-label">' + pair[1] + '</span>'
+            + '<div class="game-team-players">'
+            + members.map(function (p) { return playerCard(p, me, myTurn, snap.turnSeat); }).join('')
+            + '</div></div>';
+        });
+        html += deckWrap + '</div>';
+      } else {
+        html += '<div class="game-players">'
+          + snap.players.map(function (p) { return playerCard(p, me, myTurn, snap.turnSeat); }).join('')
+          + '</div>' + deckWrap;
+      }
     // 2v2 闪击战：顶部状态条（点位/人力/回合）+ 攻守分组
-    if (snap.mode === 'blitz' && snap.blitz) {
+    } else if (snap.mode === 'blitz' && snap.blitz) {
       const b = snap.blitz;
       html += '<div class="blitz-bar">'
         + '<span class="blitz-item blitz-points">占领 ' + b.points + '/' + b.pointsToWin + ' 张跑</span>'
@@ -6177,7 +6327,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       const c = cardInfo(cid);
       // 卡面图片由 JS 动态加载，index.html 仍只引用 3 个本地资源（E5 契约）。
       const img = c.image
-        ? '<img class="game-card-img" src="' + TUT_ASSET + c.image + '" alt="' + escapeHtml(c.name) + '">'
+        ? '<img class="game-card-img" src="' + cardImageSrc(c) + '" alt="' + escapeHtml(c.name) + '">'
         : '';
       const cardCls = ['game-card'];
       if (locked) cardCls.push('is-disabled');
@@ -6225,9 +6375,11 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     const cid = myHand[index];
     const c = cardInfo(cid);
     if (!c) return;
-    if (c.target === 'enemy') {
+    if (c.target === 'enemy' || cid === 'bomb' || cid === 'makebomb') {
       if (state.selectedTarget < 0) {
-        game.status.textContent = '先点一个敌人锁定目标，再出这张牌';
+        game.status.textContent = (cid === 'bomb' || cid === 'makebomb')
+          ? '先点一名玩家作为目标，再出这张牌'
+          : '先点一个敌人锁定目标，再出这张牌';
         return;
       }
       await playCardAction(index, state.selectedTarget);
@@ -6332,7 +6484,8 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     }).filter(function (r) { return r.place > 0; })
       .sort(function (a, b) { return a.place - b.place || a.seat - b.seat; });
     if (!rows.length) return '';
-    const title = snap.mode === 'blitz' ? '本局结果（阵营对抗）' : '本局名次（按淘汰顺序）';
+    const teamResultModes = ['blitz', 'focus', 'chase', 'demolish'];
+    const title = teamResultModes.indexOf(snap.mode) >= 0 ? '本局结果（阵营对抗）' : '本局名次（按淘汰顺序）';
     return '<div class="game-placements"><div class="game-placements-title">' + title + '</div>'
       + rows.map(function (r) {
         const badge = '<span class="game-place-badge' + (r.place === 1 ? ' place-1' : '') + '">第'
@@ -6525,7 +6678,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       await clearStaleMembership();
       const data = await api('/api/lobby/queue', { method: 'POST', body: {
         mode: state.lobbyMode, characterId: state.lobbyChar,
-        queueType: state.lobbyMode === 'duel' ? 'classic' : state.queueType,
+        queueType: effectiveQueueType(state.lobbyMode),
         battlePlayers: state.lobbyMode === 'battle' ? state.battlePlayers : undefined,
       } });
       enterRoom(data.room);
@@ -7210,6 +7363,11 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
   lobby.modeBlitz.addEventListener('click', function () { state.lobbyMode = 'blitz'; renderLobby(); });
   lobby.modeBattle.addEventListener('click', function () { state.lobbyMode = 'battle'; renderLobby(); });
   if (lobby.modeDuel) lobby.modeDuel.addEventListener('click', function () { state.lobbyMode = 'duel'; renderLobby(); });
+  if (lobby.modeFocus) lobby.modeFocus.addEventListener('click', function () { state.lobbyMode = 'focus'; renderLobby(); });
+  if (lobby.modeChase) lobby.modeChase.addEventListener('click', function () { state.lobbyMode = 'chase'; renderLobby(); });
+  if (lobby.modeBomber) lobby.modeBomber.addEventListener('click', function () { state.lobbyMode = 'bomber'; renderLobby(); });
+  if (lobby.modeDemolish) lobby.modeDemolish.addEventListener('click', function () { state.lobbyMode = 'demolish'; renderLobby(); });
+  if (lobby.modeHunt) lobby.modeHunt.addEventListener('click', function () { state.lobbyMode = 'hunt'; renderLobby(); });
   lobby.battlePlayersPicker.querySelectorAll('.battle-players-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       state.battlePlayers = Number(btn.getAttribute('data-players'));
