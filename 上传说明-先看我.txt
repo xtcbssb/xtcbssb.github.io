@@ -75,3 +75,55 @@
   注册（带密保） → 查询密保问题 → 答对答案重置密码 → 新密码登录：通过
   老账号无密保 → 查询返回 hasSecurity:false → 用「段位,傻币数」重置：通过
   账号对但邮箱错 → 返回「账号或邮箱不匹配」，不泄露问题：通过
+
+六、本次新增：赛事模式 / 竞技场（12-08）
+------------------------------------------------
+  新增两个模式，前端只需上传【两个文件】：
+    1) play/index.html   —— 新增「单挑赛」「竞技场」模式按钮、三选一弹窗、赛程状态条
+    2) modes.html        —— 玩法页补上 7 个新模式 + 云玩家角色介绍
+  其他官网页面本次没改，不用重传。
+
+  单挑赛：8 人 A/B 两组各 4 人单败淘汰，组内冠军打决赛。
+          门票 150 金币（入队即扣，lobby 阶段退出全额退）；
+          冠军 500 金币 + 100 傻钻。所有赛程由服务端权威维护。
+  竞技场：角色随机；起手牌和之后每一张抽牌，都从牌组顶翻三张选一张，
+          剩下两张按原顺序放回牌底；30 秒不选自动选第一张。
+
+  后端必须同步更新（共 4 个文件，已放到 D:/xiazai/sanguosha-backend/）：
+    server.js / src/game.js / src/matchmaking.js / src/db.js
+  新接口：POST /api/game/action  body.action = 'draft'，body.optionIndex = 0/1/2。
+  旧后端没有 draft 分支，竞技场会卡在三选一，务必重新部署。
+
+  本地验证：引擎 79/79 通过；真实 HTTP 冒烟验证门票扣费、赛事开局、
+            三选一动作与余牌回牌底均通过。
+
+七、本次新增：副本 / 肉鸽 / 赛季通行证 / BOSS 立绘（12-08 v1.1）
+------------------------------------------------
+  前端需要上传的文件（在「官网部署」里）：
+    1) updates.html              —— 第一次更新日志，导航栏「更新」入口
+    2) index.html  modes.html  guide.html  history.html
+       download.html  agreement.html  dev.html
+                                 —— 导航都加了「更新」链接
+    3) play/index.html           —— 限时模式卡、赛季面板、讨论频道、副本/肉鸽棋盘、BOSS 立绘
+    4) play/assets/boss/*.png    —— 3 张 BOSS 专属立绘（史莱姆王 / 机械守卫 / 混沌魔王）
+                                    必须整个 assets 文件夹一起传，不能漏传 boss 子目录
+  其余官网页面样式没变；site.css、play/styles.css 不用重传。
+
+  副本 / 肉鸽是限时模式：只在每周三、周六 20:00–24:00 开放。
+  大厅模式卡会置灰并显示距开放倒计时，到点自动解锁；服务端也会拦，窗口外入队返回 MODE_CLOSED。
+  赛季通行证：每月 15 日换季，2026-12-15 才是 S0，现在显示 S-1（负一赛季）。
+              任务攒进度，10 档奖励，末档是赛季限定皮肤位（当前先发金币/傻钻）。
+  炸弹狂魔：对局左下角讨论频道，可发言、可一键「我怀疑 X」。
+  BOSS 立绘：副本 BOSS 用「混沌·史莱姆王」；肉鸽按敌人名字切换史莱姆王/机械守卫/混沌魔王。
+
+  后端需要重新部署（D:/xiazai/sanguosha-backend/）：
+    server.js / src/game.js / src/db.js / src/matchmaking.js / src/limited.js
+  新接口：GET /api/modes/limited（限时状态）、GET /api/season（赛季）、
+          GET /api/dungeon/state（副本已解锁层数）、
+          POST /api/game/action  body.action = 'chat' / 'rogueUpgrade'。
+  同时修了一个竞技场人机三选一未结清时把服务打挂的崩溃 bug。
+
+  本地验证：matchmaking 79/79 + limited 5/5 通过；
+            HTTP 冒烟验证限时开关、赛季档位、副本/肉鸽对局与强化三选一均通过。
+  宣传片：D:/三国傻/宣传片素材/三国傻-新版本宣传片.mp4（55 秒，含口播+BGM+6 个模式实机）。
+          要放到官网下载区的话，复制到「官网部署/download/」并改一下 download.html 的链接名。

@@ -206,6 +206,15 @@ body #mainCard:hover { transform: none; box-shadow: none; }
   cursor: pointer;
 }
 .toggle-pwd:hover { color: var(--purple-deep); }
+.code-wrap { position: relative; }
+.code-wrap input { padding-right: 108px; letter-spacing: 2px; }
+.code-send-btn {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  padding: 6px 9px; font-family: inherit; font-size: 12px; font-weight: 700;
+  color: #fff; background: var(--purple); border: 0; border-radius: 7px; cursor: pointer; white-space: nowrap;
+}
+.code-send-btn:hover { background: var(--purple-deep); }
+.code-send-btn:disabled { opacity: .55; cursor: wait; }
 .field-error { margin: 0; font-size: 12px; line-height: 1.4; font-weight: 600; color: var(--error); }
 .field-error:empty { display: none; }
 
@@ -945,6 +954,10 @@ body.tut-landscape .tut-ls-enemy .tut-enemy { width: 72px; }
   box-shadow: 4px 4px 0 var(--purple);
   background: #faf7ff;
 }
+/* 限时模式未开放：整卡降饱和 + 不可点，底部挂倒计时角标。 */
+.lobby-mode.is-locked { opacity: .62; filter: grayscale(.55); cursor: not-allowed; }
+.lobby-mode.is-locked:hover { border-color: var(--line); transform: none; }
+.lobby-mode-lock { display: block; margin-top: 6px; font-size: 12px; font-weight: 800; color: #d9544d; }
 .lobby-mode-cap { display: block; font-size: 16px; font-weight: 900; }
 .lobby-mode-num {
   display: inline-block;
@@ -2847,6 +2860,14 @@ button, input, select, textarea { touch-action: manipulation; }
                 <p class="field-error" id="regEmailError"></p>
               </div>
               <div class="field">
+                <label for="regCode">邮箱验证码</label>
+                <div class="code-wrap">
+                  <input type="text" id="regCode" name="code" placeholder="6 位验证码" autocomplete="one-time-code" maxlength="6" inputmode="numeric">
+                  <button type="button" class="code-send-btn" id="regSendCode">发送验证码</button>
+                </div>
+                <p class="field-error" id="regCodeError"></p>
+              </div>
+              <div class="field">
                 <label for="regPassword">密码</label>
                 <div class="password-wrap">
                   <input type="password" id="regPassword" name="password" placeholder="至少 8 位，含字母与数字" autocomplete="new-password" maxlength="128">
@@ -3071,6 +3092,7 @@ button, input, select, textarea { touch-action: manipulation; }
             </div>
             <button type="button" class="lobby-account-btn" id="lobbyLogout">退出登录</button>
             <button type="button" class="lobby-account-btn" id="lobbyBack">返回</button>
+            <button type="button" class="lobby-account-btn" id="lobbySeason">赛季</button>
             <button type="button" class="lobby-account-btn" id="lobbySettings">设置</button>
           </div>
 
@@ -3133,6 +3155,33 @@ button, input, select, textarea { touch-action: manipulation; }
                 <span class="lobby-mode-num">3人 · 追捕</span>
                 <span class="lobby-mode-desc">逃跑者每人3张跑逃离；追捕者手牌+1、打相同的跑可反制并造成2伤，死后等2回合复活一次。</span>
               </button>
+              <button type="button" class="lobby-mode" id="lobbyModeTournament" data-mode="tournament">
+                <span class="lobby-mode-cap">单挑赛 🏆</span>
+                <span class="lobby-mode-num">8人 · 门票 150 金币</span>
+                <span class="lobby-mode-desc">A/B 两组各 4 人单败淘汰，组内冠军进总决赛。消灭对手夺冠可得 500 金币 + 100 傻钻；取消排队退门票。</span>
+              </button>
+              <button type="button" class="lobby-mode" id="lobbyModeArena" data-mode="arena">
+                <span class="lobby-mode-cap">竞技场</span>
+                <span class="lobby-mode-num">4人 · 三选一</span>
+                <span class="lobby-mode-desc">角色随机。所有抽牌（含起手牌）都要从牌顶翻三张选一张，剩下两张按原顺序放回牌底。</span>
+              </button>
+              <button type="button" class="lobby-mode" id="lobbyModeDungeon" data-mode="dungeon">
+                <span class="lobby-mode-cap">副本 · 围剿BOSS</span>
+                <span class="lobby-mode-num">2人联机 · 限时开放</span>
+                <span class="lobby-mode-desc">限时模式，每周三、周六 20:00–24:00 开放。两人组队挑战高血量 BOSS，BOSS 会定期召唤小兵。打倒 BOSS 拿丰厚奖励并解锁下一层，倒地 2 回合后半血复活。</span>
+              </button>
+              <button type="button" class="lobby-mode" id="lobbyModeRogue" data-mode="rogue">
+                <span class="lobby-mode-cap">肉鸽闯关</span>
+                <span class="lobby-mode-num">单人 · 8关 · 限时开放</span>
+                <span class="lobby-mode-desc">限时模式，每周三、周六 20:00–24:00 开放。一关一个敌人，越往后越强。每过一关三选一强化：肘击加伤、加血、多抽牌、回血或补给，打通 8 关算通关。</span>
+              </button>
+            </div>
+            <div class="battle-players-picker is-hidden" id="dungeonStagePicker">
+              <span class="battle-players-label">副本层数：</span>
+              <button type="button" class="battle-players-btn" id="dungeonStageDown">−</button>
+              <span class="battle-players-label" id="dungeonStageValue">1</span>
+              <button type="button" class="battle-players-btn" id="dungeonStageUp">＋</button>
+              <span class="battle-players-label" id="dungeonStageMax">最高 1 层</span>
             </div>
             <div class="battle-players-picker is-hidden" id="battlePlayersPicker">
               <span class="battle-players-label">吃鸡人数：</span>
@@ -3412,7 +3461,7 @@ button, input, select, textarea { touch-action: manipulation; }
     <div class="auth-modal-card">
       <button type="button" class="auth-modal-close" id="forgotClose">×</button>
       <h3 id="forgotTitle">找回密码</h3>
-      <p class="auth-modal-hint">输入账号、邮箱并答对密保，即可设置新密码。</p>
+      <p class="auth-modal-hint">输入账号、邮箱，答对密保并填写邮箱验证码，即可设置新密码。</p>
       <form id="forgotForm" class="form" novalidate>
         <div class="field">
           <label for="fgUsername">账号名</label>
@@ -3428,6 +3477,14 @@ button, input, select, textarea { touch-action: manipulation; }
           <label for="fgAnswer">密保答案</label>
           <input type="text" id="fgAnswer" placeholder="先点上面查看问题，再填答案" autocomplete="off" maxlength="80">
           <p class="auth-modal-hint">老账号没设密保？填段位数字和傻币数（用逗号隔开，如：0,100）</p>
+        </div>
+        <div class="field">
+          <label for="fgCode">邮箱验证码</label>
+          <div class="code-wrap">
+            <input type="text" id="fgCode" placeholder="6 位验证码" autocomplete="one-time-code" maxlength="6" inputmode="numeric">
+            <button type="button" class="code-send-btn" id="fgSendCode">发送验证码</button>
+          </div>
+          <p class="auth-modal-hint" id="fgCodeHint"></p>
         </div>
         <div class="field">
           <label for="fgNewPwd">新密码</label>
@@ -3670,6 +3727,8 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
   const TUT_ASSET = 'assets/tutorial/';
   /** 角色素材目录（新增角色卡 / 立绘，同样由 JS 动态注入，index.html 不新增本地资源）。 */
   const CHAR_ASSET = 'assets/characters/';
+  /** BOSS 专属立绘目录（副本 BOSS / 肉鸽各阶段 BOSS，白底黑线手绘，与路人甲同风格）。 */
+  const BOSS_ASSET = 'assets/boss/';
   /** 兑换降级提示：旧服务端尚未部署 /api/redeem 时使用。 */
   const REDEEM_SERVER_OUTDATED = '服务端尚未更新，请重启后端后再兑换';
   /** 托管降级提示：旧服务端尚未部署 action:'auto' 时使用。 */
@@ -3802,6 +3861,16 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     modeBomber: el('lobbyModeBomber'),
     modeDemolish: el('lobbyModeDemolish'),
     modeHunt: el('lobbyModeHunt'),
+    modeTournament: el('lobbyModeTournament'),
+    modeArena: el('lobbyModeArena'),
+    modeDungeon: el('lobbyModeDungeon'),
+    modeRogue: el('lobbyModeRogue'),
+    season: el('lobbySeason'),
+    dungeonStagePicker: el('dungeonStagePicker'),
+    dungeonStageValue: el('dungeonStageValue'),
+    dungeonStageMax: el('dungeonStageMax'),
+    dungeonStageUp: el('dungeonStageUp'),
+    dungeonStageDown: el('dungeonStageDown'),
     battlePlayersPicker: el('battlePlayersPicker'),
     charLururenjia: el('lobbyCharLururenjia'),
     quick: el('lobbyQuick'),
@@ -3895,6 +3964,9 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     // 大厅 / 对战运行时状态。
     lobbyMode: 'rush',
     battlePlayers: 4,      // 吃鸡大战人数 4/5/6
+    dungeonStage: 1,       // 副本层数（受已解锁上限约束）
+    dungeonMaxStage: 1,    // 服务端返回的已解锁最高层
+    dungeonLoaded: false,
     lobbyChar: 'lururenjia',
     // 队列类型：classic 经典 / ranked 排位（排位结算段位星，经典结算更多资源）。
     queueType: 'classic',
@@ -3908,6 +3980,11 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     // 弃牌请求进行中：防止「点一张手牌弃掉」重复提交（请求期间手牌按钮禁用）。
     discardBusy: false,
     selectedTarget: -1,
+    // 肉鸽强化三选一提交中，防重复点击。
+    upgradeBusy: false,
+    // 限时模式（副本 / 肉鸽）开放状态：{ dungeon: {...}, rogue: {...} }，来自 /api/modes/limited。
+    limited: {},
+    limitedTimer: null,
     eventSource: null,
     // 回合倒计时：setInterval 句柄、当前回合截止时间戳（服务端毫秒）、
     // 服务端与本地时钟偏差、本回合是否已提交「交给系统托管」。
@@ -4975,6 +5052,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
         body: {
           username: /** @type {HTMLInputElement} */ (el('regUsername')).value.trim(),
           email: /** @type {HTMLInputElement} */ (el('regEmail')).value.trim(),
+          code: /** @type {HTMLInputElement} */ (el('regCode')).value.trim(),
           password: /** @type {HTMLInputElement} */ (el('regPassword')).value,
           securityQuestion: /** @type {HTMLSelectElement} */ (el('regSecurityQ')).value,
           securityAnswer: /** @type {HTMLInputElement} */ (el('regSecurityA')).value.trim(),
@@ -5117,6 +5195,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
         method: 'POST',
         body: {
           username, email, newPassword,
+          code: /** @type {HTMLInputElement} */ (el('fgCode')).value.trim(),
           answer: parsed.answer,
           rankTier: parsed.rankTier,
           shabi: parsed.shabi,
@@ -5129,6 +5208,52 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       setLoading(false, el('fgSubmit'));
     }
   });
+
+  // 邮箱验证码：注册 / 找回密码两处共用，发送后 60 秒倒计时
+  function bindSendCode(buttonId, emailId, purpose, hintId) {
+    const btn = el(buttonId);
+    if (!btn) return;
+    btn.addEventListener('click', async function () {
+      if (btn.disabled) return;
+      const email = /** @type {HTMLInputElement} */ (el(emailId)).value.trim();
+      const emailError = checkEmail(email);
+      if (emailError) {
+        const hint = hintId ? el(hintId) : el(buttonId === 'regSendCode' ? 'regCodeError' : 'fgCodeHint');
+        if (hint) { hint.style.color = ''; hint.textContent = emailError; }
+        return;
+      }
+      const original = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '发送中…';
+      try {
+        await api('/api/mail/send-code', {
+          method: 'POST',
+          body: { email, purpose },
+        });
+        const hint = hintId ? el(hintId) : el(buttonId === 'regSendCode' ? 'regCodeError' : 'fgCodeHint');
+        if (hint) { hint.style.color = 'var(--ok, #2f9e6f)'; hint.textContent = '验证码已发送，请查收邮件（5 分钟内有效）'; }
+        let left = 60;
+        btn.textContent = left + 's 后重发';
+        const timer = setInterval(function () {
+          left -= 1;
+          if (left <= 0) {
+            clearInterval(timer);
+            btn.disabled = false;
+            btn.textContent = '重新发送';
+          } else {
+            btn.textContent = left + 's 后重发';
+          }
+        }, 1000);
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = original;
+        const hint = hintId ? el(hintId) : el(buttonId === 'regSendCode' ? 'regCodeError' : 'fgCodeHint');
+        if (hint) { hint.style.color = ''; hint.textContent = err.message || '发送失败，请重试'; }
+      }
+    });
+  }
+  bindSendCode('regSendCode', 'regEmail', 'register', 'regCodeError');
+  bindSendCode('fgSendCode', 'fgEmail', 'recover', 'fgCodeHint');
 
   // 设置弹窗：BGM / 音量 / 兑换码（登录页 + 大厅两处共用）
   function openSettings() {
@@ -5288,11 +5413,15 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     if (mode === 'bomber') return '炸弹狂魔';
     if (mode === 'demolish') return '爆破之王';
     if (mode === 'hunt') return '2V1追捕战';
+    if (mode === 'tournament') return '单挑赛';
+    if (mode === 'arena') return '竞技场';
+    if (mode === 'dungeon') return '副本·围剿BOSS';
+    if (mode === 'rogue') return '肉鸽闯关';
     return '1v1v1 猛攻';
   }
-  /** 焦点与追捕战固定排位；其余新模式与大决斗固定娱乐。 */
-  const RANKED_ONLY_MODES = ['focus', 'hunt'];
-  const CASUAL_ONLY_MODES = ['duel', 'chase', 'bomber', 'demolish'];
+  /** 焦点 / 追捕战 / 单挑赛 / 竞技场固定排位；其余新模式与大决斗固定娱乐。 */
+  const RANKED_ONLY_MODES = ['focus', 'hunt', 'tournament', 'arena'];
+  const CASUAL_ONLY_MODES = ['duel', 'chase', 'bomber', 'demolish', 'dungeon', 'rogue'];
   /** @param {string} mode 模式 id。 @returns {'classic'|'ranked'} 实际队列类型。 */
   function effectiveQueueType(mode) {
     if (RANKED_ONLY_MODES.indexOf(mode) >= 0) return 'ranked';
@@ -5308,6 +5437,14 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
 
   /** 隐藏除目标外的所有主视图（含房间视图）。 @returns {void} */
   function hideNonLobby() {
+    if (arenaDraftEl) arenaDraftEl.style.display = 'none';
+    if (rogueUpgradeEl) rogueUpgradeEl.style.display = 'none';
+    if (bomberChatEl) bomberChatEl.style.display = 'none';
+    // 离开大厅就停掉限时状态轮询，避免后台空跑请求。
+    if (state.limitedTimer) {
+      clearInterval(state.limitedTimer);
+      state.limitedTimer = null;
+    }
     dom.authView.classList.add('is-hidden');
     dom.profileView.classList.add('is-hidden');
     dom.tutorialView.classList.add('is-hidden');
@@ -5506,6 +5643,61 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     return html;
   }
 
+  /** 毫秒差转「X 小时 Y 分钟」。 @param {number} ms 毫秒差。 @returns {string} */
+  function fmtGap(ms) {
+    const total = Math.max(0, Math.ceil(Number(ms) / 60000));
+    const h = Math.floor(total / 60);
+    const m = total % 60;
+    return h > 0 ? (h + ' 小时 ' + m + ' 分钟') : (total + ' 分钟');
+  }
+
+  /** 拉取限时模式（副本 / 肉鸽）开放状态；接口异常时按不受限处理，不误封玩家。 @returns {Promise<void>} */
+  async function refreshLimitedModes() {
+    try {
+      const data = await api('/api/modes/limited', { method: 'GET' });
+      const map = {};
+      (data.modes || []).forEach(function (st) {
+        map[st.mode] = {
+          open: Boolean(st.open),
+          label: st.label || '',
+          name: st.name || st.mode,
+          // 用本地时钟换算，避免服务端 / 客户端时钟偏差导致倒计时错乱。
+          nextOpenAt: st.open ? 0 : (Date.now() + Math.max(0, Number(st.opensInMs) || 0)),
+          closesAt: st.open ? (Date.now() + Math.max(0, Number(st.closesInMs) || 0)) : 0,
+        };
+      });
+      state.limited = map;
+    } catch (_e) {
+      // 接口缺失（旧后端）时保持空对象：paintLimitedModes 不会置灰。
+    }
+    renderLobby();
+  }
+
+  /** 给副本 / 肉鸽模式卡刷新限时角标：未开放时置灰并显示距开放倒计时。 @returns {void} */
+  function paintLimitedModes() {
+    [[lobby.modeDungeon, 'dungeon'], [lobby.modeRogue, 'rogue']].forEach(function (pair) {
+      const btn = pair[0];
+      const st = state.limited[pair[1]];
+      if (!btn) return;
+      const closed = Boolean(st && st.open === false);
+      btn.classList.toggle('is-locked', closed);
+      btn.classList.toggle('is-active', !closed && state.lobbyMode === pair[1]);
+      let badge = btn.querySelector('.lobby-mode-lock');
+      if (!closed) {
+        if (badge) badge.parentNode.removeChild(badge);
+        return;
+      }
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'lobby-mode-lock';
+        btn.appendChild(badge);
+      }
+      const left = st.nextOpenAt ? st.nextOpenAt - Date.now() : 0;
+      badge.textContent = '限时开放 · ' + (st.label || '每周三、周六 20:00–24:00')
+        + ' · 距开放 ' + fmtGap(left);
+    });
+  }
+
   /** 进入大厅（从资料页 / 房间 / 对战返回）。 @returns {void} */
   function showLobby() {
     closeGameStream();
@@ -5517,6 +5709,13 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     lobby.view.classList.remove('is-hidden');
     document.body.classList.remove('tut-landscape', 'game-landscape');
     renderLobby();
+    refreshDungeonStage();
+    refreshLimitedModes();
+    // 停在大厅时每分钟刷新一次限时状态：到点自动解锁，不用手动刷新页面。
+    if (state.limitedTimer) clearInterval(state.limitedTimer);
+    state.limitedTimer = setInterval(function () {
+      if (!lobby.view.classList.contains('is-hidden')) refreshLimitedModes();
+    }, 60000);
     setMessage(lobby.message, '', null);
     setMessage(room.message, '', null);
     lobby.status.textContent = '';
@@ -5525,6 +5724,18 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
   }
 
   /** 刷新大厅（模式 / 角色高亮，账号条，规则速览，角色立绘动态注入）。 @returns {void} */
+  /** 拉取副本已解锁层数，供大厅层数选择器使用。 @returns {Promise<void>} */
+  async function refreshDungeonStage() {
+    try {
+      const data = await api('/api/dungeon/state');
+      state.dungeonMaxStage = Math.max(1, Number(data.maxStage) || 1);
+      state.dungeonStage = Math.max(1, Math.min(state.dungeonMaxStage, state.dungeonStage || 1));
+    } catch (_e) {
+      // 后端未更新时忽略，仍可打第 1 层。
+    }
+    renderLobby();
+  }
+
   function renderLobby() {
     lobby.modeRush.classList.toggle('is-active', state.lobbyMode === 'rush');
     lobby.modeMelee.classList.toggle('is-active', state.lobbyMode === 'melee');
@@ -5536,6 +5747,19 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     if (lobby.modeBomber) lobby.modeBomber.classList.toggle('is-active', state.lobbyMode === 'bomber');
     if (lobby.modeDemolish) lobby.modeDemolish.classList.toggle('is-active', state.lobbyMode === 'demolish');
     if (lobby.modeHunt) lobby.modeHunt.classList.toggle('is-active', state.lobbyMode === 'hunt');
+    if (lobby.modeTournament) lobby.modeTournament.classList.toggle('is-active', state.lobbyMode === 'tournament');
+    if (lobby.modeArena) lobby.modeArena.classList.toggle('is-active', state.lobbyMode === 'arena');
+    if (lobby.modeDungeon) lobby.modeDungeon.classList.toggle('is-active', state.lobbyMode === 'dungeon');
+    if (lobby.modeRogue) lobby.modeRogue.classList.toggle('is-active', state.lobbyMode === 'rogue');
+    if (lobby.dungeonStagePicker) {
+      lobby.dungeonStagePicker.classList.toggle('is-hidden', state.lobbyMode !== 'dungeon');
+      if (lobby.dungeonStageValue) {
+        const max = Math.max(1, state.dungeonMaxStage || 1);
+        state.dungeonStage = Math.max(1, Math.min(max, state.dungeonStage || 1));
+        lobby.dungeonStageValue.textContent = String(state.dungeonStage);
+        if (lobby.dungeonStageMax) lobby.dungeonStageMax.textContent = '最高 ' + max + ' 层';
+      }
+    }
     // 吃鸡大战人数选择器：只在选中吃鸡模式时显示
     lobby.battlePlayersPicker.classList.toggle('is-hidden', state.lobbyMode !== 'battle');
     lobby.battlePlayersPicker.querySelectorAll('.battle-players-btn').forEach(function (btn) {
@@ -5559,6 +5783,10 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       bomber: '【娱乐模式 · 无排位】全员3血无技能 · 炸弹3回合引爆 · 身份与牌数全隐藏',
       demolish: '【娱乐模式 · 无排位】攻方2跑安放 · 守方每人3跑拆弹 · 隐藏对手信息',
       hunt: '【排位赛】追捕者手牌+1 · 逃跑者血量-1 · 打相同的跑可反制追捕',
+      tournament: '【赛事模式 · 门票 150 金币】8 人 A/B 两组 1V1 淘汰 · 冠军 500 金币 + 100 傻钻',
+      arena: '【竞技场】角色随机 · 所有抽牌都要三选一（选 1 张，余 2 张回牌底）',
+      dungeon: '【娱乐模式 · 2 人联机】两人合作围剿高血量 BOSS · BOSS 会召唤小兵 · 通关解锁下一层',
+      rogue: '【娱乐模式 · 单人】8 关连闯 · 每过一关三选一强化 · 越打越强',
     };
     if (modeSummaries[state.lobbyMode]) {
       lobby.rulesSummary.textContent = modeSummaries[state.lobbyMode];
@@ -5570,6 +5798,8 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     // E5：角色立绘由 JS 动态注入，index.html 不新增第 4 个本地资源引用。
     lobby.charPortrait.src = TUT_ASSET + 'enemy-lurenjia.png';
     lobby.charKunkunPortrait.src = CHAR_ASSET + CLIENT_CHARS.kunkun.image;
+    // 限时模式角标放在最后：会覆盖副本 / 肉鸽卡的选中态与倒计时。
+    paintLimitedModes();
   }
 
   /** 进入房间（公共匹配 / 组队码）：打开 SSE，等待服务端推进。 @param {Record<string, any>} roomInfo 房间信息。 @returns {void} */
@@ -5645,6 +5875,9 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       return;
     }
     showGameView(snap);
+    renderArenaDraft(snap);
+    renderRogueUpgrade(snap);
+    renderBomberChat(snap);
     if (snap.phase === 'finished') {
       renderGameResult(snap);
       return;
@@ -5665,6 +5898,338 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       }
     }
     renderGameHand(snap);
+  }
+
+  /* ---------------- 炸弹狂魔 · 讨论频道 ---------------- */
+
+  /** 讨论频道浮层：只在对局内显示，按需创建。 */
+  let bomberChatEl = null;
+  function getBomberChatEl() {
+    if (bomberChatEl) return bomberChatEl;
+    const wrap = document.createElement('div');
+    wrap.id = 'bomberChat';
+    wrap.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:60;width:290px;max-width:44vw;'
+      + 'background:rgba(16,18,26,.94);border:1px solid #4b5468;border-radius:12px;color:#e8ecf5;'
+      + 'font-family:inherit;box-shadow:0 8px 26px rgba(0,0,0,.5);display:none;overflow:hidden;';
+    wrap.innerHTML = '<div style="padding:7px 10px;font-size:13px;font-weight:700;color:#ffeb78;'
+      + 'border-bottom:1px solid #39415480;display:flex;justify-content:space-between;align-items:center;">'
+      + '<span>💬 讨论区 · 推理炸弹狂魔</span>'
+      + '<button type="button" id="bomberChatMin" style="background:none;border:0;color:#93a0bb;cursor:pointer;font-size:13px;">收起</button></div>'
+      + '<div id="bomberChatList" style="height:150px;overflow-y:auto;padding:8px 10px;font-size:12.5px;line-height:1.55;"></div>'
+      + '<div style="display:flex;gap:6px;padding:8px 10px 10px;">'
+      + '<input id="bomberChatInput" maxlength="80" placeholder="说点什么…" '
+      + 'style="flex:1;min-width:0;background:#0d1018;border:1px solid #4b5468;border-radius:8px;color:#fff;padding:6px 8px;font-size:12.5px;outline:none;">'
+      + '<button type="button" id="bomberChatSend" style="background:#e0a92b;border:0;border-radius:8px;color:#20180a;font-weight:700;padding:6px 10px;cursor:pointer;font-size:12.5px;">发送</button>'
+      + '</div>'
+      + '<div style="padding:0 10px 10px;display:flex;gap:6px;">'
+      + '<button type="button" id="bomberChatSuspect" style="flex:1;background:#22304a;border:1px solid #3c5480;border-radius:8px;color:#bcd0f0;padding:5px 8px;cursor:pointer;font-size:12px;">怀疑选中玩家</button>'
+      + '</div>';
+    document.body.appendChild(wrap);
+    bomberChatEl = wrap;
+    const input = wrap.querySelector('#bomberChatInput');
+    const send = function () { bomberChatSend(); };
+    wrap.querySelector('#bomberChatSend').onclick = send;
+    input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); send(); } });
+    wrap.querySelector('#bomberChatSuspect').onclick = bomberChatSuspect;
+    wrap.querySelector('#bomberChatMin').onclick = function () {
+      const list = wrap.querySelector('#bomberChatList');
+      const collapsed = list.style.display === 'none';
+      list.style.display = collapsed ? '' : 'none';
+      wrap.querySelector('#bomberChatInput').style.display = collapsed ? '' : 'none';
+      wrap.querySelector('#bomberChatSend').style.display = collapsed ? '' : 'none';
+      wrap.querySelector('#bomberChatSuspect').parentNode.style.display = collapsed ? '' : 'none';
+      wrap.querySelector('#bomberChatMin').textContent = collapsed ? '收起' : '展开';
+    };
+    return wrap;
+  }
+
+  /** 渲染讨论区：只追加消息，不动输入框，避免打字被 SSE 打断。 */
+  function renderBomberChat(snap) {
+    const node = getBomberChatEl();
+    if (!snap || snap.mode !== 'bomber' || (snap.phase !== 'playing' && snap.phase !== 'finished')) {
+      node.style.display = 'none';
+      return;
+    }
+    node.style.display = 'block';
+    const list = node.querySelector('#bomberChatList');
+    const chats = snap.chat || [];
+    if (!chats.length) {
+      list.innerHTML = '<div style="color:#7c869b;">还没有人说话。战报被完全隐藏，只能靠聊天套话推理了。</div>';
+    } else {
+      list.innerHTML = chats.map(function (m) {
+        const mine = m.seat === snap.you;
+        return '<div style="margin-bottom:4px;' + (mine ? 'text-align:right;' : '') + '">'
+          + '<span style="color:' + (mine ? '#ffd964' : '#7fd0ff') + ';font-weight:600;">'
+          + escapeHtml(m.name) + '</span>'
+          + '<span style="color:#c8d0e0;">：' + escapeHtml(m.text) + '</span></div>';
+      }).join('');
+      list.scrollTop = list.scrollHeight;
+    }
+  }
+
+  /** 发送讨论消息。 @returns {Promise<void>} */
+  async function bomberChatSend() {
+    const node = getBomberChatEl();
+    const input = node.querySelector('#bomberChatInput');
+    const text = (input.value || '').trim();
+    const roomId = state.room && state.room.roomId;
+    if (!text || !roomId || state.chatBusy) return;
+    state.chatBusy = true;
+    try {
+      await api('/api/game/action', { method: 'POST', body: { roomId: roomId, action: 'chat', text: text } });
+      input.value = '';
+    } catch (err) {
+      game.status.textContent = err.message || '发言失败';
+    } finally {
+      state.chatBusy = false;
+    }
+  }
+
+  /** 快捷发言：怀疑当前选中的玩家。 @returns {Promise<void>} */
+  async function bomberChatSuspect() {
+    const snap = state.snap;
+    const target = state.selectedTarget;
+    if (!snap || !snap.players || target == null || target < 0 || !snap.players[target]) {
+      game.status.textContent = '先在场上点一名玩家，再点「怀疑选中玩家」';
+      return;
+    }
+    const node = getBomberChatEl();
+    node.querySelector('#bomberChatInput').value = '我怀疑 ' + snap.players[target].name + '（座位' + target + '）';
+    await bomberChatSend();
+  }
+
+  /* ---------------- 竞技场三选一 ---------------- */
+
+  /** 三选一浮层节点：按需创建，不依赖额外 HTML / CSS 资源。 */
+  let arenaDraftEl = null;
+  function getArenaDraftEl() {
+    if (arenaDraftEl) return arenaDraftEl;
+    const node = document.createElement('div');
+    node.id = 'arenaDraftOverlay';
+    node.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(8,8,12,.86);display:none;'
+      + 'align-items:center;justify-content:center;flex-direction:column;padding:16px;box-sizing:border-box;';
+    const panel = document.createElement('div');
+    panel.style.cssText = 'width:min(900px,100%);max-height:100%;overflow:auto;text-align:center;color:#fff;'
+      + 'font-family:inherit;background:linear-gradient(160deg,#1d2030,#12131c);border:2px solid #f0c860;'
+      + 'border-radius:18px;padding:18px 16px 22px;box-shadow:0 12px 50px rgba(0,0,0,.7);';
+    panel.innerHTML = '<div id="arenaDraftTitle" style="font-size:22px;font-weight:800;color:#ffeb78;margin-bottom:6px;"></div>'
+      + '<div id="arenaDraftCards" style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:14px 0;"></div>'
+      + '<div id="arenaDraftHint" style="font-size:13px;color:#b9c0d0;"></div>';
+    node.appendChild(panel);
+    document.body.appendChild(node);
+    arenaDraftEl = node;
+    return node;
+  }
+
+  /** 按快照渲染三选一浮层：只有轮到自己且确实有待选牌时才显示。 */
+  function renderArenaDraft(snap) {
+    const node = getArenaDraftEl();
+    const pending = snap && snap.arena && snap.arena.pending;
+    if (snap.phase === 'finished' || !pending || pending.seat !== snap.you
+      || !pending.options || !pending.options.length) {
+      node.style.display = 'none';
+      return;
+    }
+    node.style.display = 'flex';
+    document.getElementById('arenaDraftTitle').textContent = pending.source === 'start'
+      ? '竞技场 · 起手牌三选一' : '竞技场 · 抽牌三选一';
+    document.getElementById('arenaDraftHint').textContent = '选一张入手，剩下两张按原顺序放回牌组底 · 30 秒不选自动拿第一张';
+    const wrap = document.getElementById('arenaDraftCards');
+    wrap.innerHTML = '';
+    pending.options.forEach(function (cid, index) {
+      const c = cardInfo(cid);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.style.cssText = 'width:150px;padding:8px;border:2px solid #59627a;border-radius:12px;'
+        + 'background:#252a3a;color:#fff;cursor:pointer;transition:transform .12s,border-color .12s;';
+      btn.onmouseenter = function () { btn.style.transform = 'translateY(-4px)'; btn.style.borderColor = '#ffeb78'; };
+      btn.onmouseleave = function () { btn.style.transform = ''; btn.style.borderColor = '#59627a'; };
+      btn.innerHTML = '<img src="' + cardImageSrc(c) + '" alt="' + escapeHtml(c.name) + '" '
+        + 'style="width:118px;height:160px;object-fit:cover;border-radius:8px;background:#111;">'
+        + '<div style="font-size:16px;font-weight:700;margin-top:6px;">' + escapeHtml(c.name || cid) + '</div>'
+        + '<div style="font-size:12px;color:#c6ccdb;min-height:30px;">' + escapeHtml(c.desc || '') + '</div>';
+      btn.onclick = function () { arenaDraftAction(index); };
+      wrap.appendChild(btn);
+    });
+  }
+
+  /** 提交三选一结果。 @param {number} index 选项下标。 @returns {Promise<void>} */
+  async function arenaDraftAction(index) {
+    const roomId = state.room && state.room.roomId;
+    if (!roomId || state.draftBusy) return;
+    state.draftBusy = true;
+    try {
+      await api('/api/game/action', {
+        method: 'POST',
+        body: { roomId: roomId, action: 'draft', optionIndex: index },
+      });
+      // 不手动改 DOM：等 SSE 推来的新快照关闭浮层并刷新棋盘。
+    } catch (err) {
+      game.status.textContent = err.message || '三选一失败';
+    } finally {
+      state.draftBusy = false;
+    }
+  }
+
+  /* ---------------- 肉鸽过关强化三选一 ---------------- */
+
+  /** 强化三选一浮层节点：按需创建，样式与竞技场三选一保持一致。 */
+  let rogueUpgradeEl = null;
+  function getRogueUpgradeEl() {
+    if (rogueUpgradeEl) return rogueUpgradeEl;
+    const node = document.createElement('div');
+    node.id = 'rogueUpgradeOverlay';
+    node.style.cssText = 'position:fixed;inset:0;z-index:9998;background:rgba(8,8,12,.86);display:none;'
+      + 'align-items:center;justify-content:center;flex-direction:column;padding:16px;box-sizing:border-box;';
+    const panel = document.createElement('div');
+    panel.style.cssText = 'width:min(820px,100%);max-height:100%;overflow:auto;text-align:center;color:#fff;'
+      + 'font-family:inherit;background:linear-gradient(160deg,#1d2030,#12131c);border:2px solid #6ad0a0;'
+      + 'border-radius:18px;padding:18px 16px 22px;box-shadow:0 12px 50px rgba(0,0,0,.7);';
+    panel.innerHTML = '<div id="rogueUpgradeTitle" style="font-size:22px;font-weight:800;color:#8ef0bb;margin-bottom:6px;"></div>'
+      + '<div id="rogueUpgradeCards" style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:14px 0;"></div>'
+      + '<div style="font-size:13px;color:#b9c0d0;">选一个强化，立刻进入下一关</div>';
+    node.appendChild(panel);
+    document.body.appendChild(node);
+    rogueUpgradeEl = node;
+    return node;
+  }
+
+  /** 按快照渲染肉鸽强化浮层：有待选强化时弹出。 @param {Record<string, any>} snap 快照。 */
+  function renderRogueUpgrade(snap) {
+    const node = getRogueUpgradeEl();
+    const options = snap && snap.rogue && snap.rogue.pendingChoice;
+    if (snap.phase !== 'playing' || !options || !options.length) {
+      node.style.display = 'none';
+      return;
+    }
+    node.style.display = 'flex';
+    const r = snap.rogue;
+    document.getElementById('rogueUpgradeTitle').textContent =
+      '第 ' + Math.max(1, r.stage) + ' 关通过！选择一个强化（' + (r.upgrades || []).length + ' 个已获得）';
+    const wrap = document.getElementById('rogueUpgradeCards');
+    wrap.innerHTML = '';
+    options.forEach(function (up, index) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.style.cssText = 'width:210px;min-height:120px;padding:14px;border:2px solid #4a7c63;border-radius:14px;'
+        + 'background:#1f2a24;color:#fff;cursor:pointer;text-align:left;transition:transform .12s,border-color .12s;';
+      btn.onmouseenter = function () { btn.style.transform = 'translateY(-4px)'; btn.style.borderColor = '#8ef0bb'; };
+      btn.onmouseleave = function () { btn.style.transform = ''; btn.style.borderColor = '#4a7c63'; };
+      btn.innerHTML = '<div style="font-size:18px;font-weight:800;color:#8ef0bb;margin-bottom:8px;">'
+        + escapeHtml(up.name) + '</div>'
+        + '<div style="font-size:13px;line-height:1.5;color:#d6dce8;">' + escapeHtml(up.desc) + '</div>';
+      btn.onclick = function () { rogueUpgradeAction(index); };
+      wrap.appendChild(btn);
+    });
+  }
+
+  /** 提交肉鸽强化选择。 @param {number} index 选项下标。 @returns {Promise<void>} */
+  async function rogueUpgradeAction(index) {
+    const roomId = state.room && state.room.roomId;
+    if (!roomId || state.upgradeBusy) return;
+    state.upgradeBusy = true;
+    try {
+      await api('/api/game/action', {
+        method: 'POST',
+        body: { roomId: roomId, action: 'rogueUpgrade', optionIndex: index },
+      });
+      // 不手动改 DOM：等 SSE 新快照关闭浮层并刷新棋盘。
+    } catch (err) {
+      game.status.textContent = err.message || '强化选择失败';
+    } finally {
+      state.upgradeBusy = false;
+    }
+  }
+
+  /* ---------------- 赛季通行证 ---------------- */
+
+  /** 赛季面板浮层：展示赛季名 / 剩余天数 / 进度 / 档位奖励 / 任务进度。 */
+  let seasonPanelEl = null;
+  function getSeasonPanelEl() {
+    if (seasonPanelEl) return seasonPanelEl;
+    const node = document.createElement('div');
+    node.id = 'seasonPanelOverlay';
+    node.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(6,6,10,.9);display:none;'
+      + 'align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+    const panel = document.createElement('div');
+    panel.style.cssText = 'width:min(760px,100%);max-height:100%;overflow:auto;color:#fff;font-family:inherit;'
+      + 'background:linear-gradient(160deg,#1d2030,#101119);border:2px solid #f0c860;border-radius:18px;'
+      + 'padding:18px 18px 20px;box-shadow:0 12px 50px rgba(0,0,0,.75);';
+    panel.innerHTML = '<div id="seasonPanelBody" style="font-size:14px;line-height:1.6;"></div>';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '关闭';
+    close.style.cssText = 'margin-top:16px;padding:10px 26px;border-radius:10px;border:1px solid #59627a;'
+      + 'background:#252a3a;color:#fff;font-size:15px;cursor:pointer;';
+    close.onclick = function () { node.style.display = 'none'; };
+    panel.appendChild(close);
+    node.appendChild(panel);
+    node.addEventListener('click', function (ev) { if (ev.target === node) node.style.display = 'none'; });
+    document.body.appendChild(node);
+    seasonPanelEl = node;
+    return node;
+  }
+
+  /** 打开赛季面板：先拉 /api/season 再渲染，失败只提示不弹窗。 @returns {Promise<void>} */
+  async function openSeasonPanel() {
+    if (!readToken()) { setMessage(lobby.message || hub.message, '请先登录', 'error'); return; }
+    const node = getSeasonPanelEl();
+    const body = document.getElementById('seasonPanelBody');
+    body.innerHTML = '<div style="color:#b9c0d0;">正在读取赛季进度…</div>';
+    node.style.display = 'flex';
+    let data;
+    try {
+      data = await api('/api/season', { method: 'GET' });
+    } catch (err) {
+      body.innerHTML = '<div style="color:#ff9a9a;">赛季数据读取失败：' + escapeHtml(err.message || '网络异常') + '</div>';
+      return;
+    }
+    const s = data && data.season;
+    if (!s) {
+      body.innerHTML = '<div style="color:#ff9a9a;">服务端暂未开启赛季通行证</div>';
+      return;
+    }
+    const pct = s.maxProgress ? Math.min(100, s.progress / s.maxProgress * 100) : 0;
+    const tiersHtml = (s.tiers || []).map(function (t) {
+      const done = Boolean(t.reached);
+      return '<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;'
+        + 'margin-bottom:6px;background:' + (done ? 'rgba(240,200,96,.16)' : 'rgba(255,255,255,.04)') + ';'
+        + 'border:1px solid ' + (done ? '#f0c860' : '#3a3f52') + ';">'
+        + '<span style="min-width:74px;font-weight:700;' + (done ? 'color:#ffeb78;' : 'color:#9aa3b8;') + '">'
+        + (t.grand ? '🏆 大奖' : ('第 ' + t.tier + ' 档')) + '</span>'
+        + '<span style="min-width:66px;color:#9aa3b8;">' + t.need + ' 进度</span>'
+        + '<span style="flex:1;">' + t.coins + ' 金币 · ' + t.gems + ' 傻钻'
+        + (t.grand ? ' · 赛季限定皮肤（占位）' : '') + '</span>'
+        + '<span style="' + (done ? 'color:#8ef0bb;' : 'color:#6b7288;') + '">' + (done ? '已达成' : '未达成') + '</span>'
+        + '</div>';
+    }).join('');
+    const tasksHtml = (s.tasks || []).map(function (t) {
+      const done = Boolean(t.done);
+      const barPct = t.target ? Math.min(100, t.progress / t.target * 100) : 0;
+      return '<div style="padding:6px 10px;border-radius:10px;margin-bottom:6px;background:rgba(255,255,255,.04);'
+        + 'border:1px solid #3a3f52;">'
+        + '<div style="display:flex;justify-content:space-between;gap:8px;">'
+        + '<span>' + escapeHtml(t.name) + '</span>'
+        + '<span style="color:' + (done ? '#8ef0bb' : '#9aa3b8') + ';">' + t.progress + '/' + t.target
+        + ' · +' + t.reward + ' 进度</span></div>'
+        + '<div style="height:6px;border-radius:4px;background:#22263a;margin-top:6px;overflow:hidden;">'
+        + '<span style="display:block;height:100%;width:' + barPct + '%;background:'
+        + (done ? '#8ef0bb' : '#f0c860') + ';"></span></div>'
+        + '</div>';
+    }).join('');
+    body.innerHTML = '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px;">'
+      + '<div style="font-size:24px;font-weight:800;color:#ffeb78;">赛季通行证 ' + escapeHtml(s.name) + '</div>'
+      + '<div style="color:#9aa3b8;font-size:13px;">剩余 ' + s.daysLeft + ' 天</div></div>'
+      + '<div style="color:#9aa3b8;font-size:12px;margin-bottom:12px;">'
+      + '每个自然月 15 日开启新赛季 · 2026-12-15 起为 S0</div>'
+      + '<div style="display:flex;justify-content:space-between;font-size:13px;color:#c6ccdb;margin-bottom:4px;">'
+      + '<span>通行证进度</span><span>' + s.progress + ' / ' + s.maxProgress + '</span></div>'
+      + '<div style="height:12px;border-radius:6px;background:#22263a;overflow:hidden;margin-bottom:14px;">'
+      + '<span style="display:block;height:100%;width:' + pct + '%;background:linear-gradient(90deg,#f0c860,#ffeb78);"></span></div>'
+      + '<div style="font-size:15px;font-weight:700;color:#ffeb78;margin-bottom:6px;">档位奖励</div>'
+      + tiersHtml
+      + '<div style="font-size:15px;font-weight:700;color:#ffeb78;margin:14px 0 6px;">赛季任务</div>'
+      + tasksHtml;
   }
 
   /** 切换到房间视图（竖屏）：确保 body 上没有游戏 / 教程横屏 class。 @param {Record<string, any>} snap 快照。 @returns {void} */
@@ -5951,6 +6516,58 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     if (el('gameAdminBtn')) el('gameAdminBtn').classList.toggle('is-hidden', !state.isAdmin);
   }
 
+  /* ---------------- 副本 / 肉鸽：PVE 敌人卡 ---------------- */
+
+  /** BOSS 在客户端的伪座位号：服务端只把小兵当伪座位（>=100），其余目标一律打 BOSS。 */
+  const PVE_BOSS_SEAT = 90;
+
+  /**
+   * 敌人卡（BOSS / 小兵）：复用玩家卡样式与横屏布局，点击即锁定为出牌目标。
+   * @param {{seat:number,name:string,hp:number,maxHp:number}} e 敌人信息。
+   * @param {boolean} isBoss 是否 BOSS。
+   * @returns {string} 卡片 HTML。
+   */
+  /**
+   * 按敌人名字挑专属立绘：副本 BOSS 用史莱姆王，肉鸽按关卡阶段换三张。
+   * 小兵沿用路人甲，避免和 BOSS 撞脸。
+   * @param {string} name 敌人名字。
+   * @param {boolean} isBoss 是否 BOSS。
+   * @returns {string} 图片路径。
+   */
+  function pvePortraitSrc(name, isBoss) {
+    if (!isBoss) return TUT_ASSET + 'enemy-lurenjia.png';
+    const n = String(name || '');
+    if (n.indexOf('史莱姆') >= 0 || n.indexOf('哥布林') >= 0) return BOSS_ASSET + 'boss-slime-king.png';
+    if (n.indexOf('石像鬼') >= 0 || n.indexOf('机械') >= 0) return BOSS_ASSET + 'boss-machine.png';
+    if (n.indexOf('魔王') >= 0 || n.indexOf('巨龙') >= 0 || n.indexOf('巨魔') >= 0
+      || n.indexOf('刺客') >= 0) {
+      return BOSS_ASSET + 'boss-demon-lord.png';
+    }
+    return BOSS_ASSET + 'boss-demon-lord.png';
+  }
+
+  function pveEnemyCard(e, isBoss) {
+    const hp = Math.max(0, Number(e.hp) || 0);
+    const maxHp = Math.max(0, Number(e.maxHp) || 0);
+    const pct = maxHp ? Math.min(100, hp / maxHp * 100) : 0;
+    const cls = ['game-player', 'is-enemy', 'game-pve-card'];
+    if (isBoss) cls.push('game-pve-boss');
+    if (hp <= 0) cls.push('is-dead');
+    if (e.seat === state.selectedTarget) cls.push('is-target');
+    const badge = isBoss
+      ? '<span class="blitz-role atk">BOSS</span>'
+      : '<span class="blitz-role def">小兵</span>';
+    const dead = hp <= 0 ? '<span class="blitz-dead">已击倒</span>' : '';
+    // BOSS 用金色描边区分，小兵保持默认；都走 game-player 样式以复用横屏布局。
+    const style = isBoss ? ' style="border-color:#f0c860;border-width:3px;"' : '';
+    return '<div class="' + cls.join(' ') + '" data-seat="' + e.seat + '"' + style + '>'
+      + '<span class="game-p-name">' + escapeHtml(e.name) + badge + dead + '</span>'
+      + '<img class="game-p-portrait" src="' + pvePortraitSrc(e.name, isBoss) + '" alt="">'
+      + '<div class="game-p-hpbar"><span class="game-p-hpbar-fill" style="width:' + pct + '%"></span></div>'
+      + '<span class="game-p-hp is-big">血量 ' + hp + ' / ' + maxHp + '</span>'
+      + '</div>';
+  }
+
   /** 单个玩家卡牌。 @param {Record<string, any>} p 玩家。 @param {number} me 我的座位。 @param {boolean} myTurn 是否轮到我。 @param {number} turnSeat 当前行动座位。 @returns {string} */
   function playerCard(p, me, myTurn, turnSeat) {
     const isYou = p.seat === me;
@@ -5959,11 +6576,13 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     const hiddenCards = curSnap && (curSnap.mode === 'bomber' || curSnap.mode === 'demolish');
     const hideHand = hiddenCards && !isYou
       && !(curSnap.mode === 'demolish' && myTeam >= 0 && p.team === myTeam);
+    // 副本是 2 人合作：队友不标红、不可被锁定为目标。
+    const pveCoop = Boolean(curSnap && curSnap.mode === 'dungeon');
     const cls = ['game-player'];
     if (!p.alive) cls.push('is-dead');
     if (isYou) cls.push('is-you');
     if (p.seat === turnSeat) cls.push('is-turn');
-    if (!isYou && p.alive) cls.push('is-enemy');
+    if (!isYou && p.alive && !pveCoop) cls.push('is-enemy');
     if (p.seat === state.selectedTarget) cls.push('is-target');
     const charName = charDisplayName(p.characterId);
     // 角色立绘：坤坤用专属立绘，其余沿用路人甲素材（由 JS 动态注入，index.html 不变）。
@@ -6005,8 +6624,18 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     else if (p.role === 'hunter') blitzBadge += '<span class="blitz-role atk">追捕者</span>';
     else if (p.role === 'runner') blitzBadge += '<span class="blitz-role def">逃跑者</span>';
     if (curSnap && curSnap.mode === 'focus') blitzBadge += '<span class="blitz-role def">队伍 ' + p.team + '</span>';
+    if (pveCoop) blitzBadge += '<span class="blitz-role def">队友</span>';
     if (p.escaped) blitzBadge += '<span class="blitz-role atk">已撤离</span>';
-    if (!p.alive && !p.escaped) blitzBadge += '<span class="blitz-dead">' + (p.role ? '待复活' : '已淘汰') + '</span>';
+    // 单挑赛：不在当前对阵的选手显示"观战/已淘汰"，而不是普通死亡标记。
+    const tournamentSpectator = Boolean(curSnap && curSnap.mode === 'tournament' && p.spectating);
+    if (tournamentSpectator) {
+      const done = Boolean(curSnap.tournament && curSnap.tournament.eliminated
+        && curSnap.tournament.eliminated.some(function (e) { return e.seat === p.seat; }));
+      blitzBadge += '<span class="blitz-role def">' + (done ? '已淘汰' : '观战') + '</span>';
+    }
+    if (!p.alive && !p.escaped && !tournamentSpectator) {
+      blitzBadge += '<span class="blitz-dead">' + (p.role ? '待复活' : '已淘汰') + '</span>';
+    }
     // 吃鸡大战：本回合躲毒标记 + 击杀数
     if (curSnap && curSnap.mode === 'battle' && curSnap.battle) {
       const kills = curSnap.battle.kills[p.seat] || 0;
@@ -6168,6 +6797,44 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       html += '<span class="blitz-item">追捕者 座位' + h.hunterSeat + '</span>'
         + '<span class="blitz-item">可追捕的跑 ' + h.pendingPao + ' 张</span>'
         + '<span class="blitz-item">已逃离 ' + h.escaped.length + ' 人 · 复活' + (h.hunterRevived ? '已用' : '可用') + '</span>';
+    } else if (snap.mode === 'tournament' && snap.tournament) {
+      const t = snap.tournament;
+      const cur = t.currentMatch;
+      const stage = cur ? (cur.round === 3 ? '总决赛' : (cur.group + '组 ' + (cur.round === 1 ? '首轮' : '决赛'))) : '赛程结束';
+      const pairs = cur ? cur.seats.map(function (s) {
+        const p = snap.players[s];
+        return (p ? p.name : ('座位' + s)) + '（' + s + '）';
+      }).join(' VS ') : '';
+      html += '<span class="blitz-item blitz-points">🏆 ' + stage + ' · ' + pairs + '</span>'
+        + '<span class="blitz-item">门票 ' + t.entryFee + ' 金币 · 冠军 ' + t.championCoins + ' 金币 + ' + t.championGems + ' 傻钻</span>'
+        + '<span class="blitz-item blitz-round">已赛 ' + t.completed.length + ' 场 · 待赛 ' + t.pendingCount + ' 场'
+        + (t.champion != null ? ' · 冠军：座位' + t.champion : '') + '</span>';
+    } else if (snap.mode === 'arena' && snap.arena) {
+      const a = snap.arena;
+      html += '<span class="blitz-item">🃏 竞技场三选一 · 已选 ' + a.totalDrafted + ' 张</span>'
+        + '<span class="blitz-item">待选 ' + (a.remaining + (a.pending ? 1 : 0)) + ' 张'
+        + (a.awaitingStart ? ' · 起手中' : '') + '</span>'
+        + '<span class="blitz-item blitz-round">回合 ' + snap.turn + '</span>';
+    } else if (snap.mode === 'dungeon' && snap.dungeon) {
+      const d = snap.dungeon;
+      const bossHp = Math.max(0, Number(d.boss.hp) || 0);
+      const revive = (d.reviveQueue || []).map(function (e) {
+        const ep = snap.players[e.seat];
+        return (ep ? ep.name : '座位' + e.seat) + ' ' + Math.max(0, e.readyAt - snap.turn) + ' 回合后复活';
+      }).join(' · ');
+      html += '<span class="blitz-item blitz-points">🗡 第 ' + d.stage + ' 层 · ' + escapeHtml(d.boss.name)
+        + ' ' + bossHp + '/' + d.boss.maxHp + '</span>'
+        + '<span class="blitz-item">小兵 ' + (d.minions || []).length + '/' + d.maxMinions
+        + (revive ? ' · ' + revive : '') + '</span>'
+        + '<span class="blitz-item blitz-round">BOSS 回合 ' + d.round + ' · 回合 ' + snap.turn + '</span>';
+    } else if (snap.mode === 'rogue' && snap.rogue) {
+      const r = snap.rogue;
+      const bossHp = Math.max(0, Number(r.boss.hp) || 0);
+      html += '<span class="blitz-item blitz-points">⚔ 第 ' + r.stage + ' / ' + r.maxStage + ' 关 · '
+        + escapeHtml(r.boss.name) + ' ' + bossHp + '/' + r.boss.maxHp + '</span>'
+        + '<span class="blitz-item">敌人攻击 ' + r.boss.atk + ' 点'
+        + (r.bonus && r.bonus.elbow ? ' · 肘击 +' + r.bonus.elbow : '') + '</span>'
+        + '<span class="blitz-item blitz-round">已获强化 ' + (r.upgrades || []).length + ' 个</span>';
     }
     return html + '</div>';
   }
@@ -6185,10 +6852,16 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       + '<span class="game-discard-count">弃牌 ' + ((mePlayer && mePlayer.discardCount) || 0) + '</span>'
       + '</div>';
     let html = '';
-    const newModes = ['focus', 'chase', 'bomber', 'demolish', 'hunt'];
+    const newModes = ['focus', 'chase', 'bomber', 'demolish', 'hunt', 'tournament', 'arena', 'dungeon', 'rogue'];
     if (newModes.indexOf(snap.mode) >= 0) {
       html += newModeBar(snap);
-      if (snap.mode === 'focus') {
+      if (snap.mode === 'tournament' || snap.mode === 'arena') {
+        html += '<div class="game-teams"><div class="game-team"><span class="game-team-label">'
+          + (snap.mode === 'tournament' ? '赛事选手' : '竞技场选手')
+          + '</span><div class="game-team-players">'
+          + snap.players.map(function (p) { return playerCard(p, me, myTurn, snap.turnSeat); }).join('')
+          + '</div></div>' + deckWrap + '</div>';
+      } else if (snap.mode === 'focus') {
         html += '<div class="game-teams">';
         for (let t = 0; t < 4; t += 1) {
           const members = snap.players.filter(function (p) { return p.team === t; });
@@ -6209,6 +6882,31 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
             + '</div></div>';
         });
         html += deckWrap + '</div>';
+      } else if (snap.mode === 'dungeon' && snap.dungeon) {
+        // 副本：左边讨伐队（2 人合作），右边 BOSS + 小兵，点敌人锁定目标集中火力。
+        const d = snap.dungeon;
+        html += '<div class="game-teams"><div class="game-team"><span class="game-team-label">讨伐队</span>'
+          + '<div class="game-team-players">'
+          + snap.players.map(function (p) { return playerCard(p, me, myTurn, snap.turnSeat); }).join('')
+          + '</div></div>'
+          + '<div class="game-team"><span class="game-team-label">BOSS 阵线 · 第 ' + d.stage + ' 层</span>'
+          + '<div class="game-team-players">'
+          + pveEnemyCard({ seat: PVE_BOSS_SEAT, name: d.boss.name, hp: d.boss.hp, maxHp: d.boss.maxHp }, true)
+          + (d.minions || []).map(function (m) { return pveEnemyCard(m, false); }).join('')
+          + (d.minions && d.minions.length ? '' : '<span class="game-pve-empty">BOSS 还没召唤小兵</span>')
+          + '</div></div>' + deckWrap + '</div>';
+      } else if (snap.mode === 'rogue' && snap.rogue) {
+        // 肉鸽：单人闯关，左边自己，右边当前关卡的敌人。
+        const r = snap.rogue;
+        html += '<div class="game-teams"><div class="game-team"><span class="game-team-label">你的状态</span>'
+          + '<div class="game-team-players">'
+          + snap.players.map(function (p) { return playerCard(p, me, myTurn, snap.turnSeat); }).join('')
+          + '</div></div>'
+          + '<div class="game-team"><span class="game-team-label">第 ' + r.stage + ' / ' + r.maxStage + ' 关</span>'
+          + '<div class="game-team-players">'
+          + pveEnemyCard({ seat: PVE_BOSS_SEAT, name: r.boss.name, hp: r.boss.hp, maxHp: r.boss.maxHp }, true)
+          + (r.minions || []).map(function (m) { return pveEnemyCard(m, false); }).join('')
+          + '</div></div>' + deckWrap + '</div>';
       } else {
         html += '<div class="game-players">'
           + snap.players.map(function (p) { return playerCard(p, me, myTurn, snap.turnSeat); }).join('')
@@ -6306,7 +7004,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     }
     // 待弃牌挂起时隐藏「结束回合」，避免玩家在挂起状态结束回合。
     if (myDiscard) game.endTurn.classList.add('is-hidden');
-    else game.endTurn.classList.toggle('is-hidden', !myTurn);
+    else game.endTurn.classList.toggle('is-hidden', !myTurn || Boolean(snap.rogue && snap.rogue.pendingChoice));
   }
 
   /** 绘制我的手牌。 @param {Record<string, any>} snap 快照。 @returns {void} */
@@ -6318,7 +7016,10 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     // 别人在弃牌或旧快照无 pendingDiscard 字段时，沿用「非自己回合 / 已出牌则禁用」。
     const pending = snap.pendingDiscard;
     const myDiscard = !!(pending && pending.seat === me);
-    const locked = myDiscard ? false : (snap.turnSeat !== me || Boolean(mePlayer && mePlayer.playedThisTurn));
+    // 肉鸽过关待选强化期间禁止出牌，必须先选强化。
+    const pveChoosing = Boolean(snap.rogue && snap.rogue.pendingChoice);
+    const locked = myDiscard ? false
+      : (pveChoosing || snap.turnSeat !== me || Boolean(mePlayer && mePlayer.playedThisTurn));
     if (!myHand.length) {
       game.hand.innerHTML = '<span class="game-hand-empty">暂无手牌</span>';
       return;
@@ -6344,10 +7045,25 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     });
   }
 
-  /** 点击敌人锁定攻击目标。 @param {number} seat 目标座位。 @returns {void} */
+  /** 点击敌人锁定攻击目标。 @param {number} seat 目标座位（PVE 用伪座位 90 / 100+）。 @returns {void} */
   function selectGameTarget(seat) {
     const snap = state.gameRoom;
     if (!snap) return;
+    // PVE（副本 / 肉鸽）：没有 players 里的目标，BOSS 用 PVE_BOSS_SEAT，小兵用服务端伪座位。
+    const pve = snap.dungeon || snap.rogue;
+    if ((snap.mode === 'dungeon' || snap.mode === 'rogue') && pve && pve.boss) {
+      if (pve.boss.hp <= 0) return;
+      let name = pve.boss.name;
+      if (seat >= 100) {
+        const m = (pve.minions || []).filter(function (x) { return x.seat === seat; })[0];
+        if (!m || m.hp <= 0) return;
+        name = m.name;
+      }
+      state.selectedTarget = seat;
+      renderGameBoard(snap);
+      game.status.textContent = '已锁定 ' + name + '，点攻击牌出手（点其他敌人换目标）';
+      return;
+    }
     const p = snap.players[seat];
     if (!p || !p.alive || p.seat === snap.you) return;
     state.selectedTarget = seat;
@@ -6484,7 +7200,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     }).filter(function (r) { return r.place > 0; })
       .sort(function (a, b) { return a.place - b.place || a.seat - b.seat; });
     if (!rows.length) return '';
-    const teamResultModes = ['blitz', 'focus', 'chase', 'demolish'];
+    const teamResultModes = ['blitz', 'focus', 'chase', 'demolish', 'dungeon'];
     const title = teamResultModes.indexOf(snap.mode) >= 0 ? '本局结果（阵营对抗）' : '本局名次（按淘汰顺序）';
     return '<div class="game-placements"><div class="game-placements-title">' + title + '</div>'
       + rows.map(function (r) {
@@ -6528,6 +7244,19 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       if (reward && reward.isChicken) overMsg = '🎉 恭喜吃鸡！额外获得傻钻和金币！';
       else if (reward && reward.isKing) overMsg = '🏆 淘汰王！额外奖励已到账。';
       else overMsg = '吃鸡大战结束，下一把再接再厉！';
+    }
+    // 副本 / 肉鸽：按结算里的 stage 给出更具体的文案。
+    if ((snap.mode === 'dungeon' || snap.mode === 'rogue') && snap.result) {
+      const stage = Number(snap.result.stage) || 1;
+      if (snap.mode === 'dungeon') {
+        overMsg = snap.result.won
+          ? '🎉 第 ' + stage + ' 层 BOSS 讨伐成功！下一层已解锁。'
+          : '讨伐失败：第 ' + stage + ' 层的 ' + escapeHtml(snap.result.bossName || 'BOSS') + ' 还站着，再练练手。';
+      } else {
+        overMsg = snap.result.won
+          ? '🎉 肉鸽挑战通关！共 8 关全部通过。'
+          : '第 ' + stage + ' 关倒下了，换个强化路线再来。';
+      }
     }
     // 结算后也能加对手好友 / 举报：真人对手逐条列出，人机不显示。
     const rivals = (snap.players || []).filter(function (p) {
@@ -6680,6 +7409,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
         mode: state.lobbyMode, characterId: state.lobbyChar,
         queueType: effectiveQueueType(state.lobbyMode),
         battlePlayers: state.lobbyMode === 'battle' ? state.battlePlayers : undefined,
+        stage: state.lobbyMode === 'dungeon' ? (state.dungeonStage || 1) : undefined,
       } });
       enterRoom(data.room);
     } catch (err) {
@@ -7368,6 +8098,44 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
   if (lobby.modeBomber) lobby.modeBomber.addEventListener('click', function () { state.lobbyMode = 'bomber'; renderLobby(); });
   if (lobby.modeDemolish) lobby.modeDemolish.addEventListener('click', function () { state.lobbyMode = 'demolish'; renderLobby(); });
   if (lobby.modeHunt) lobby.modeHunt.addEventListener('click', function () { state.lobbyMode = 'hunt'; renderLobby(); });
+  if (lobby.modeTournament) lobby.modeTournament.addEventListener('click', function () { state.lobbyMode = 'tournament'; renderLobby(); });
+  if (lobby.modeArena) lobby.modeArena.addEventListener('click', function () { state.lobbyMode = 'arena'; renderLobby(); });
+  // 副本 / 肉鸽是限时模式：未开放时点击只提示开放时段，不切换选中态。
+  function guardLimitedMode(mode, apply) {
+    const st = state.limited[mode];
+    if (st && st.open === false) {
+      setMessage(lobby.message,
+        st.name + ' 是限时模式，' + st.label + ' 开放，距开放还有 ' + fmtGap(st.nextOpenAt - Date.now()),
+        'error');
+      return;
+    }
+    setMessage(lobby.message, '', null);
+    apply();
+  }
+  if (lobby.modeDungeon) {
+    lobby.modeDungeon.addEventListener('click', function () {
+      guardLimitedMode('dungeon', function () {
+        state.lobbyMode = 'dungeon';
+        refreshDungeonStage();
+        renderLobby();
+      });
+    });
+  }
+  if (lobby.modeRogue) {
+    lobby.modeRogue.addEventListener('click', function () {
+      guardLimitedMode('rogue', function () {
+        state.lobbyMode = 'rogue';
+        renderLobby();
+      });
+    });
+  }
+  if (lobby.dungeonStageUp) lobby.dungeonStageUp.addEventListener('click', function () {
+    state.dungeonStage = Math.max(1, Math.min(state.dungeonMaxStage || 1, (state.dungeonStage || 1) + 1)); renderLobby();
+  });
+  if (lobby.dungeonStageDown) lobby.dungeonStageDown.addEventListener('click', function () {
+    state.dungeonStage = Math.max(1, (state.dungeonStage || 1) - 1); renderLobby();
+  });
+  if (lobby.season) lobby.season.addEventListener('click', function () { openSeasonPanel(); });
   lobby.battlePlayersPicker.querySelectorAll('.battle-players-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       state.battlePlayers = Number(btn.getAttribute('data-players'));
