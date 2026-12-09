@@ -1899,7 +1899,7 @@ body.tut-landscape .card-inner { display: block; }
 #lobbyView > .lobby-account, #lobbyView > .lobby-heading,
 #lobbyView > .lobby-section, #lobbyView > .lobby-rules-quick,
 #lobbyView > .lobby-statusbar,
-#roomView > .room-top, #roomView > .room-section,
+#roomView > .room-top, #roomView > .room-section, .room-left > .room-section,
 #roomView > .room-actions, #roomView > .room-match-hint {
   min-width: 0;
   border: 1px solid var(--line);
@@ -1996,11 +1996,23 @@ body.tut-landscape .card-inner { display: block; }
 /* 房间码与匹配提示互斥显示，共用右上一格。 */
 #roomView > .room-code-wrap,
 #roomView > .room-match-hint { grid-column: 2; grid-row: 1; }
-#roomView > .room-section:not(.room-rules) { grid-column: 1; grid-row: 2; }
+/* 左栏整体占 (col1,row2)：成员区与选角区在 .room-left 内纵向排列，互不覆盖。
+   旧选择器 .room-section:not(.room-rules) 会同时命中两者并钉进同一格，造成选角按钮压住空座位。 */
+#roomView > .room-left { grid-column: 1; grid-row: 2; }
+.room-left {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.4vh, 18px);
+  min-width: 0;
+  min-height: 0;
+}
+.room-left > .room-section { flex: 0 1 auto; min-height: 0; }
+.room-left > .room-section:not(.room-char-picker) { flex: 1 1 auto; }
+.room-left > .room-char-picker { flex: 0 0 auto; }
 #roomView > .room-rules { grid-column: 2; grid-row: 2; }
 #roomView > .form-message { grid-column: 1; grid-row: 3; }
 #roomView > .room-actions { grid-column: 2; grid-row: 3; }
-#roomView > .room-section { padding: 14px; }
+#roomView > .room-section, .room-left > .room-section { padding: 14px; }
 #roomView > .room-top,
 #roomView > .room-code-wrap { padding: 10px 14px; }
 #roomView > .room-actions { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 14px; }
@@ -2043,7 +2055,7 @@ body.tut-landscape .card-inner { display: block; }
   #roomView > .room-top,
   #roomView > .room-code-wrap,
   #roomView > .room-match-hint,
-  #roomView > .room-section:not(.room-rules),
+  #roomView > .room-left,
   #roomView > .room-rules,
   #roomView > .form-message,
   #roomView > .room-actions { grid-column: 1; grid-row: auto; }
@@ -3279,15 +3291,19 @@ button, input, select, textarea { touch-action: manipulation; }
           </div>
           <p class="room-match-hint is-hidden" id="roomMatchHint">匹配中…真人优先，3 秒后自动由人机补足开局</p>
 
-          <div class="room-section">
-            <span class="room-label">房间成员</span>
-            <div class="room-members" id="roomMembers"></div>
-          </div>
+          <!-- 左栏：成员区 + 选角区共占一个网格格，内部纵向排列。
+               旧版两者都被 grid-row:2 钉在同一格，导致选角按钮压在空座位上。 -->
+          <div class="room-left">
+            <div class="room-section">
+              <span class="room-label">房间成员</span>
+              <div class="room-members" id="roomMembers"></div>
+            </div>
 
-          <!-- 等待房内选角色：匹配成功进入房间后才出现，开局后自动隐藏 -->
-          <div class="room-section room-char-picker is-hidden" id="roomCharPicker">
-            <span class="room-label">出战角色（开局前可随时更换）</span>
-            <div class="room-char-list" id="roomCharList"></div>
+            <!-- 等待房内选角色：匹配成功进入房间后才出现，开局后自动隐藏 -->
+            <div class="room-section room-char-picker is-hidden" id="roomCharPicker">
+              <span class="room-label">出战角色（开局前可随时更换）</span>
+              <div class="room-char-list" id="roomCharList"></div>
+            </div>
           </div>
 
           <div class="room-section room-rules" id="roomRules">
@@ -5416,7 +5432,13 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     if (id === 'lururenjia') return '路人甲';
     if (id === 'gengwang') return '梗王';
     if (id === 'kunkun') return '坤坤';
+    if (id === 'yunwanjia') return '云玩家';
     return id || '';
+  }
+  /** 角色头像 src：已解锁专属立绘的角色走专属素材，其余沿用路人甲。 */
+  function charPortraitSrc(id) {
+    const ch = CLIENT_CHARS[id];
+    return ch && CLIENT_CHARS[id].image ? CHAR_ASSET + ch.image : TUT_ASSET + 'enemy-lurenjia.png';
   }
   /** @param {string} mode 模式 id。 @returns {string} 模式中文名。 */
   function roomModeName(mode) {
@@ -6308,6 +6330,9 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       if (unlocked.indexOf('kunkun') >= 0) {
         options.push({ id: 'kunkun', name: '坤坤', desc: CLIENT_CHARS.kunkun.desc, img: CHAR_ASSET + CLIENT_CHARS.kunkun.image });
       }
+      if (unlocked.indexOf('yunwanjia') >= 0) {
+        options.push({ id: 'yunwanjia', name: '云玩家', desc: CLIENT_CHARS.yunwanjia.desc, img: CHAR_ASSET + CLIENT_CHARS.yunwanjia.image });
+      }
       room.charList.innerHTML = options.map(function (c) {
         return '<button type="button" class="room-char-option' + (me.characterId === c.id ? ' is-active' : '') + '"'
           + ' data-room-char="' + c.id + '">'
@@ -6356,10 +6381,8 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     if (isHostSeat) tags += '<span class="room-tag room-tag-host">房主</span>';
     // 玩家可见界面不标注「人机」；是否真人只由服务端判断，管理员调试页另看。
     const charName = charDisplayName(p.characterId);
-    // 角色立绘：坤坤用专属立绘，其余沿用路人甲素材（由 JS 动态注入，index.html 不变）。
-    const portraitSrc = p.characterId === 'kunkun'
-      ? CHAR_ASSET + CLIENT_CHARS.kunkun.image
-      : TUT_ASSET + 'enemy-lurenjia.png';
+    // 角色立绘：已解锁角色用专属立绘，其余沿用路人甲素材。
+    const portraitSrc = charPortraitSrc(p.characterId);
     const kickBtn = (isHost && !isYou && !isHostSeat)
       ? '<button type="button" class="room-kick" data-seat="' + p.seat + '">踢出</button>'
       : '';
@@ -6611,10 +6634,8 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     if (!isYou && p.alive && !pveCoop) cls.push('is-enemy');
     if (p.seat === state.selectedTarget) cls.push('is-target');
     const charName = charDisplayName(p.characterId);
-    // 角色立绘：坤坤用专属立绘，其余沿用路人甲素材（由 JS 动态注入，index.html 不变）。
-    const portraitSrc = p.characterId === 'kunkun'
-      ? CHAR_ASSET + CLIENT_CHARS.kunkun.image
-      : TUT_ASSET + 'enemy-lurenjia.png';
+    // 角色立绘：已解锁角色用专属立绘，其余沿用路人甲素材。
+    const portraitSrc = charPortraitSrc(p.characterId);
     const portrait = '<img class="game-p-portrait" src="' + portraitSrc + '" alt="' + escapeHtml(charName) + '">';
     const maxHp = Number(p.maxHp) || 0;
     const hp = Math.max(0, Number(p.hp) || 0);
