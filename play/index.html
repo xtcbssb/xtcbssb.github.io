@@ -1917,6 +1917,13 @@ body.tut-landscape .card-inner { display: block; }
   gap: clamp(14px, 2vw, 32px);
   background: #eef1f9;
 }
+/* 先锋版：首次登录邀请码资格门 */
+.pioneer-gate {
+  margin-top: 4px; padding: 12px; border: 2px dashed var(--purple);
+  border-radius: 12px; background: rgba(109,59,255,.07);
+}
+.pioneer-gate-tip { margin: 0 0 10px; font-size: 12px; line-height: 1.55; color: var(--purple-deep); font-weight: 700; }
+.pioneer-gate .field { margin: 0; }
 .auth-brand { display: flex; flex-direction: column; gap: 16px; padding: clamp(20px, 3vw, 40px); }
 .auth-panel { display: flex; flex-direction: column; gap: 14px; padding: clamp(20px, 3vw, 40px); }
 .auth-brand-kicker { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--purple); }
@@ -1976,6 +1983,51 @@ body.tut-landscape .card-inner { display: block; }
 #lobbyView .lobby-modes .lobby-mode-desc {
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
+/* 大厅改版：分类 tab + 左侧模式名单 + 右侧详情栏 */
+#lobbyView > .lobby-col-modes { gap: 8px; }
+#lobbyView .lobby-cat-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+#lobbyView .lobby-cat {
+  flex: 1 1 0; min-width: 84px; padding: 7px 10px; border-radius: 10px;
+  border: 1px solid rgba(109,59,255,.35); background: rgba(255,255,255,.55);
+  color: var(--ink-soft, #666); font-weight: 800; font-size: 13px; cursor: pointer;
+}
+#lobbyView .lobby-cat.is-active {
+  background: linear-gradient(135deg, var(--purple, #6d3bff), #9b5cff);
+  color: #fff; border-color: transparent; box-shadow: 0 3px 10px rgba(109,59,255,.35);
+}
+#lobbyView .lobby-browser {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 10px; flex: 1; min-height: 0;
+}
+#lobbyView .lobby-browser .lobby-modes {
+  display: flex; flex-direction: column; gap: 5px; overflow-y: auto;
+  align-content: start; padding-right: 4px;
+}
+#lobbyView .lobby-browser .lobby-mode {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 36px; padding: 6px 10px; text-align: left;
+}
+#lobbyView .lobby-browser .lobby-mode-cap { font-size: 13px; font-weight: 800; }
+#lobbyView .lobby-browser .lobby-mode-num { font-size: 11px; opacity: .72; white-space: nowrap; }
+#lobbyView .lobby-detail {
+  display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto;
+  padding: 12px; border-radius: 12px;
+  background: rgba(109,59,255,.07); border: 1px solid rgba(109,59,255,.22);
+}
+#lobbyView .lobby-detail-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+#lobbyView .lobby-detail-cap { font-size: 17px; font-weight: 900; color: var(--ink, #1a1430); }
+#lobbyView .lobby-detail-num { font-size: 12px; color: var(--purple, #6d3bff); font-weight: 700; }
+#lobbyView .lobby-detail-desc { font-size: 12px; line-height: 1.6; margin: 0; color: var(--ink-soft, #666); }
+#lobbyView .lobby-queue-pick { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+#lobbyView .lobby-detail-label { font-size: 11px; font-weight: 800; color: var(--ink-soft, #888); margin-right: 2px; }
+#lobbyView .queue-btn {
+  padding: 5px 12px; border-radius: 9px; font-weight: 800; font-size: 12px;
+  border: 1px solid rgba(109,59,255,.35); background: #fff; color: var(--ink, #333); cursor: pointer;
+}
+#lobbyView .queue-btn.is-active { background: var(--purple, #6d3bff); color: #fff; border-color: transparent; }
+#lobbyView .lobby-detail-note { font-size: 11px; color: var(--ink-soft, #999); margin: 0; }
+#lobbyView .hub-tile-event { border-color: #f5a623; }
+#lobbyView .lobby-mode.is-locked { opacity: .55; }
 #lobbyView .lobby-chars { display: flex; flex: 1; min-height: 0; }
 #lobbyView .lobby-chars .lobby-char { flex: 1; }
 #lobbyView .lobby-actions { display: flex; flex-direction: row; gap: 10px; flex: 1; min-height: 0; }
@@ -2380,6 +2432,9 @@ button, input, select, textarea { touch-action: manipulation; }
   #roomView .room-actions .seal-btn { min-height: 44px; }
   #lobbyView .lobby-actions .lobby-action,
   #lobbyView .lobby-modes .lobby-mode { flex: 0 0 auto; width: 100%; }
+  #lobbyView .lobby-browser { grid-template-columns: 1fr; }
+  #lobbyView .lobby-browser .lobby-modes { max-height: 200px; }
+  #lobbyView .lobby-detail { max-height: none; }
   #lobbyView .lobby-chars { flex-wrap: wrap; }
   #lobbyView .lobby-chars .lobby-char { flex: 1 1 45%; min-width: 0; }
   #lobbyView .lobby-join { flex-wrap: wrap; }
@@ -2446,6 +2501,13 @@ button, input, select, textarea { touch-action: manipulation; }
   font-size: 22px; font-weight: 900; transform: rotate(-6deg);
 }
 .hub-title { font-size: 24px; font-weight: 900; color: var(--ink, #1a1430); }
+/* 先锋版角标：WorkBuddy 部署版=先锋版，功能先于此上架，稳定后再进 GitHub 正式版 */
+.hub-pioneer {
+  font-size: 12px; font-weight: 900; letter-spacing: .06em;
+  color: #fff; background: linear-gradient(135deg, #7c3aed, #ec4899);
+  border: 2px solid var(--ink, #1a1430); border-radius: 999px;
+  padding: 2px 9px; box-shadow: 2px 2px 0 rgba(0,0,0,.18); white-space: nowrap;
+}
 .hub-logout { margin-left: auto; border: none; background: none; cursor: pointer;
   color: var(--ink-soft, #666); font-size: 12px; font-weight: 700; }
 .hub-logout:hover { color: var(--pink, #ff4d8d); }
@@ -2842,14 +2904,13 @@ button, input, select, textarea { touch-action: manipulation; }
             </div>
             <div class="auth-brand-block">
               <h2 class="auth-brand-label">关于账号</h2>
-              <p class="auth-brand-text">本地账号服务，注册与登录数据仅存于本机，不上传外部服务器。</p>
-              <p class="auth-brand-text">忘记账号可重新注册；也可在右侧「注销账号」永久删除。</p>
+              <p class="auth-brand-text">先锋版使用正式版账号登录，账号密码与正式版一致。</p>
+              <p class="auth-brand-text">先锋版不提供注册与找回，请前往正式版办理；首次登录先锋版需邀请码激活。</p>
             </div>
           </div>
           <div class="auth-panel">
-            <div class="tabs" role="tablist" aria-label="登录或注册">
-              <button type="button" class="tab is-active" id="tabLogin" role="tab" aria-selected="true" aria-controls="loginForm" data-tab="login">登 录</button>
-              <button type="button" class="tab" id="tabRegister" role="tab" aria-selected="false" aria-controls="registerForm" data-tab="register">注 册</button>
+            <div class="tabs" role="tablist" aria-label="登录先锋版">
+              <span class="tab is-active" role="tab" aria-selected="true">先锋版登录</span>
             </div>
 
             <form id="loginForm" class="form" novalidate autocomplete="on">
@@ -2867,92 +2928,24 @@ button, input, select, textarea { touch-action: manipulation; }
                 <p class="field-error" id="loginPasswordError"></p>
               </div>
               <button type="submit" class="seal-btn" id="loginSubmit"><span class="btn-label">登 录</span></button>
+              <div id="pioneerGate" class="pioneer-gate is-hidden">
+                <p class="pioneer-gate-tip">该账号首次登录先锋版，请输入专属邀请码激活资格（一次性，激活后永久有效）。没有邀请码请先到官网「申请资格」填写问卷。</p>
+                <div class="field">
+                  <label for="pioneerCode">先锋邀请码</label>
+                  <div class="code-wrap">
+                    <input type="text" id="pioneerCode" name="pioneerCode" placeholder="例如 SGS-XXXXXXXXXXXXXXXX" autocomplete="off" maxlength="40">
+                    <button type="button" class="code-send-btn" id="pioneerActivateBtn">激活并登录</button>
+                  </div>
+                  <p class="field-error" id="pioneerCodeError"></p>
+                </div>
+              </div>
               <div class="auth-mini-actions">
-                <button type="button" class="auth-mini-btn" id="forgotBtn">找回密码</button>
                 <button type="button" class="auth-mini-btn" id="settingsBtn">设置</button>
-                <button type="button" class="auth-mini-btn" id="quickDeleteBtn">注销账号</button>
               </div>
             </form>
 
-            <form id="registerForm" class="form is-hidden" novalidate autocomplete="on">
-              <div class="field">
-                <label for="regUsername">用户名</label>
-                <input type="text" id="regUsername" name="username" placeholder="3–20 位中英文、数字或下划线" autocomplete="username" maxlength="20">
-                <p class="field-error" id="regUsernameError"></p>
-              </div>
-              <div class="field">
-                <label for="regEmail">邮箱</label>
-                <input type="email" id="regEmail" name="email" placeholder="用于登录，例如 name@example.com" autocomplete="email" maxlength="254">
-                <p class="field-error" id="regEmailError"></p>
-              </div>
-              <div class="field">
-                <label for="regCode">邮箱验证码</label>
-                <div class="code-wrap">
-                  <input type="text" id="regCode" name="code" placeholder="6 位验证码" autocomplete="one-time-code" maxlength="6" inputmode="numeric">
-                  <button type="button" class="code-send-btn" id="regSendCode">发送验证码</button>
-                </div>
-                <p class="field-error" id="regCodeError"></p>
-              </div>
-              <div class="field">
-                <label for="regPassword">密码</label>
-                <div class="password-wrap">
-                  <input type="password" id="regPassword" name="password" placeholder="至少 8 位，含字母与数字" autocomplete="new-password" maxlength="128">
-                  <button type="button" class="toggle-pwd" data-target="regPassword" aria-label="显示密码">显示</button>
-                </div>
-                <p class="field-error" id="regPasswordError"></p>
-              </div>
-              <div class="field">
-                <label for="regConfirm">确认密码</label>
-                <div class="password-wrap">
-                  <input type="password" id="regConfirm" name="confirm" placeholder="请再次输入密码" autocomplete="new-password" maxlength="128">
-                  <button type="button" class="toggle-pwd" data-target="regConfirm" aria-label="显示密码">显示</button>
-                </div>
-                <p class="field-error" id="regConfirmError"></p>
-              </div>
-              <div class="field">
-                <label for="regSecurityQ">密保问题（用于找回密码）</label>
-                <select id="regSecurityQ" name="securityQuestion" class="redeem-input">
-                  <option value="你的段位是什么？">你的段位是什么？</option>
-                  <option value="你最喜欢的卡牌是？">你最喜欢的卡牌是？</option>
-                  <option value="你的出生城市是？">你的出生城市是？</option>
-                  <option value="你最好的朋友叫啥？">你最好的朋友叫啥？</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="regSecurityA">密保答案</label>
-                <input type="text" id="regSecurityA" name="securityAnswer" placeholder="牢记此答案，找回密码要用" autocomplete="off" maxlength="80">
-                <p class="field-error" id="regSecurityAError"></p>
-              </div>
-              <label class="agree-row" for="regAgree">
-                <input type="checkbox" id="regAgree">
-                <span>我已阅读并同意 <button type="button" class="link-btn" id="btnViewAgreement" data-from="register">《用户协议》</button></span>
-              </label>
-              <p class="field-error" id="regAgreeError"></p>
-              <button type="submit" class="seal-btn" id="registerSubmit"><span class="btn-label">注 册</span></button>
-            </form>
 
             <p class="form-message" id="formMessage" role="alert" aria-live="polite"></p>
-            <p class="tip" id="authTip">还没账号？切到「注册」，凭邮箱入坑。</p>
-
-            <div class="auth-divider"><span></span><em>或</em><span></span></div>
-            <form id="deleteForm" class="form tut-delete" novalidate autocomplete="on">
-              <p class="form-subtitle">注销账号（输入账号密码后永久删除）</p>
-              <div class="field">
-                <label for="deleteUsername">账号（用户名 / 邮箱）</label>
-                <input type="text" id="deleteUsername" name="login" placeholder="要注销的账号" autocomplete="username" maxlength="254">
-                <p class="field-error" id="deleteUsernameError"></p>
-              </div>
-              <div class="field">
-                <label for="deletePassword">密码</label>
-                <div class="password-wrap">
-                  <input type="password" id="deletePassword" name="password" placeholder="请输入密码确认注销" autocomplete="current-password" maxlength="128">
-                  <button type="button" class="toggle-pwd" data-target="deletePassword" aria-label="显示密码">显示</button>
-                </div>
-                <p class="field-error" id="deletePasswordError"></p>
-              </div>
-              <button type="submit" class="seal-btn seal-btn-danger" id="deleteAccountSubmit"><span class="btn-label">注销账号</span></button>
-            </form>
-            <p class="form-message" id="deleteMessage" role="alert" aria-live="polite"></p>
           </div>
         </div>
 
@@ -2999,6 +2992,7 @@ button, input, select, textarea { touch-action: manipulation; }
           <div class="hub-head">
             <span class="hub-seal" aria-hidden="true">梗</span>
             <span class="hub-title">三国傻</span>
+            <span class="hub-pioneer" title="先锋版：新功能先在此上架，稳定后进入 GitHub 正式版">先锋版</span>
             <button type="button" class="hub-mail-btn hub-social-btn" id="hubSocial">👥 好友 <span id="hubChatBadge" class="hub-mail-badge is-hidden">0</span></button>
             <button type="button" class="hub-mail-btn" id="hubMail">📮 邮件 <span id="hubMailBadge" class="hub-mail-badge is-hidden">0</span></button>
             <button type="button" class="hub-mail-btn" id="hubSettings">⚙ 设置</button>
@@ -3012,15 +3006,25 @@ button, input, select, textarea { touch-action: manipulation; }
             <div class="hub-res hub-res-gems"><span class="hub-res-label">傻钻</span><b class="hub-res-val" id="hubGems">0</b></div>
           </div>
           <div class="hub-menu">
-            <button type="button" class="hub-tile hub-tile-match" id="hubMatch">
+            <button type="button" class="hub-tile hub-tile-match" id="hubMatch" data-lobby-category="match" data-default-mode="rush">
               <span class="hub-tile-emoji" aria-hidden="true">⚔</span>
               <span class="hub-tile-name">匹配大厅</span>
-              <span class="hub-tile-desc">1v1v1 猛攻 / 3v3 血战 · 真人 + 人机</span>
+              <span class="hub-tile-desc">1v1v1 猛攻 / 3v3 / 2V2闪击 / 2V1追捕 · 可选排位或匹配</span>
             </button>
-            <button type="button" class="hub-tile hub-tile-rank" id="hubRanked">
+            <button type="button" class="hub-tile hub-tile-rank" id="hubDungeon" data-lobby-category="dungeon" data-default-mode="dungeon">
+              <span class="hub-tile-emoji" aria-hidden="true">🛡</span>
+              <span class="hub-tile-name">副本模式</span>
+              <span class="hub-tile-desc">2 人联机围剿 BOSS · 肉鸽闯关 · 限时开放</span>
+            </button>
+            <button type="button" class="hub-tile hub-tile-shop" id="hubFun" data-lobby-category="fun" data-default-mode="bomber">
+              <span class="hub-tile-emoji" aria-hidden="true">🎲</span>
+              <span class="hub-tile-name">娱乐模式</span>
+              <span class="hub-tile-desc">炸弹狂魔 / 爆破之王 / 吃鸡 / 大决斗 / 竞技场</span>
+            </button>
+            <button type="button" class="hub-tile hub-tile-event" id="hubEvent" data-lobby-category="event" data-default-mode="tournament">
               <span class="hub-tile-emoji" aria-hidden="true">🏆</span>
-              <span class="hub-tile-name">排位赛</span>
-              <span class="hub-tile-desc">赢局升星，输局掉星 · 冲最强王者</span>
+              <span class="hub-tile-name">赛事模式</span>
+              <span class="hub-tile-desc">单挑赛 / 2V1追捕赛 / 2V2闪击赛 / 2V2追击赛</span>
             </button>
             <button type="button" class="hub-tile hub-tile-shop" id="hubShop">
               <span class="hub-tile-emoji" aria-hidden="true">🛒</span>
@@ -3127,80 +3131,82 @@ button, input, select, textarea { touch-action: manipulation; }
             <p class="lobby-sub">选模式、看规则，喊上好友开整。</p>
           </div>
 
-          <!-- 模式区：两张模式卡 -->
+          <!-- 模式区：分类 tab + 左侧模式名单 + 右侧详情栏 -->
           <div class="lobby-section lobby-col-modes">
             <span class="lobby-label">选择模式</span>
-            <div class="lobby-modes">
-              <button type="button" class="lobby-mode is-active" id="lobbyModeRush" data-mode="rush">
-                <span class="lobby-mode-cap">1v1v1 猛攻</span>
-                <span class="lobby-mode-num">3 人混战</span>
-                <span class="lobby-mode-desc">三人各自为战，活到最后的人获胜。</span>
-              </button>
-              <button type="button" class="lobby-mode" id="lobbyModeMelee" data-mode="melee">
-                <span class="lobby-mode-cap">血战 3v3</span>
-                <span class="lobby-mode-num">6 人分队</span>
-                <span class="lobby-mode-desc">六人分两队对抗，配合队友打崩对面。</span>
-              </button>
-              <button type="button" class="lobby-mode" id="lobbyModeBlitz" data-mode="blitz">
-                <span class="lobby-mode-cap">2v2 闪击战</span>
-                <span class="lobby-mode-num">4 人攻守</span>
-                <span class="lobby-mode-desc">攻方打6张跑占领点位，守方死守20回合。攻方1点人力复活，守方无限复活。</span>
-              </button>
-              <button type="button" class="lobby-mode" id="lobbyModeBattle" data-mode="battle">
-                <span class="lobby-mode-cap">吃鸡大战</span>
-                <span class="lobby-mode-num">4 / 5 / 6 人</span>
-                <span class="lobby-mode-desc">每10回合缩圈，打「跑」躲毒。毒圈每回合2点不可反制伤害。杀人抢淘汰王，最后活下来的是吃鸡者！</span>
-              </button>
-              <button type="button" class="lobby-mode" id="lobbyModeDuel" data-mode="duel">
-                <span class="lobby-mode-cap">死亡大决斗</span>
-                <span class="lobby-mode-num">1v1</span>
-                <span class="lobby-mode-desc">双方4血无技能。每回合选打自己或对方，翻牌：肘击掉1血，闪现抽1牌+1技能牌。技能牌有爸爸的雷达和红温。</span>
-              </button>
-              <button type="button" class="lobby-mode" id="lobbyModeFocus" data-mode="focus">
-                <span class="lobby-mode-cap">焦点争夺战</span>
-                <span class="lobby-mode-num">8人 · 4队2v2</span>
-                <span class="lobby-mode-desc">随机刷新焦点，每队先打2张跑占领；占领期间每回合+1分，击杀也+1分，先6分获胜。</span>
-              </button>
-              <button type="button" class="lobby-mode" id="lobbyModeChase" data-mode="chase">
-                <span class="lobby-mode-cap">2V2追击战</span>
-                <span class="lobby-mode-num">4人 · 攻守</span>
-                <span class="lobby-mode-desc">守方每人打3张跑撤退且不可复活；攻方消灭守方获胜，自己死亡等2回合无限复活。</span>
-              </button>
-              <button type="button" class="lobby-mode" id="lobbyModeBomber" data-mode="bomber">
-                <span class="lobby-mode-cap">炸弹狂魔</span>
-                <span class="lobby-mode-num">5人 · 隐藏身份</span>
-                <span class="lobby-mode-desc">全员3血无技能。随机一人是炸弹狂魔；用制造炸弹传炸弹，3回合后持有者直接淘汰。对手牌数与出牌全隐藏。</span>
-              </button>
-              <button type="button" class="lobby-mode" id="lobbyModeDemolish" data-mode="demolish">
-                <span class="lobby-mode-cap">爆破之王</span>
-                <span class="lobby-mode-num">6人 · 3V3攻守</span>
-                <span class="lobby-mode-desc">攻方随机一人打2张跑安放炸弹；守方每人独立打3张跑拆弹。只能看友方手牌数，看不到敌人出牌。</span>
-              </button>
-              <button type="button" class="lobby-mode" id="lobbyModeHunt" data-mode="hunt">
-                <span class="lobby-mode-cap">2V1追捕战</span>
-                <span class="lobby-mode-num">3人 · 追捕</span>
-                <span class="lobby-mode-desc">逃跑者每人3张跑逃离；追捕者手牌+1、打相同的跑可反制并造成2伤，死后等2回合复活一次。</span>
-              </button>
-              <button type="button" class="lobby-mode" id="lobbyModeTournament" data-mode="tournament">
-                <span class="lobby-mode-cap">单挑赛 🏆</span>
-                <span class="lobby-mode-num">8人 · 门票 150 金币</span>
-                <span class="lobby-mode-desc">A/B 两组各 4 人单败淘汰，组内冠军进总决赛。消灭对手夺冠可得 500 金币 + 100 傻钻；取消排队退门票。</span>
-              </button>
-              <button type="button" class="lobby-mode" id="lobbyModeArena" data-mode="arena">
-                <span class="lobby-mode-cap">竞技场</span>
-                <span class="lobby-mode-num">4人 · 三选一</span>
-                <span class="lobby-mode-desc">角色随机。所有抽牌（含起手牌）都要从牌顶翻三张选一张，剩下两张按原顺序放回牌底。</span>
-              </button>
-              <button type="button" class="lobby-mode" id="lobbyModeDungeon" data-mode="dungeon">
-                <span class="lobby-mode-cap">副本 · 围剿BOSS</span>
-                <span class="lobby-mode-num">2人联机 · 限时开放</span>
-                <span class="lobby-mode-desc">限时模式，每周三、周六 20:00–24:00 开放。两人组队挑战高血量 BOSS，BOSS 会定期召唤小兵。打倒 BOSS 拿丰厚奖励并解锁下一层，倒地 2 回合后半血复活。</span>
-              </button>
-              <button type="button" class="lobby-mode" id="lobbyModeRogue" data-mode="rogue">
-                <span class="lobby-mode-cap">肉鸽闯关</span>
-                <span class="lobby-mode-num">单人 · 8关 · 限时开放</span>
-                <span class="lobby-mode-desc">限时模式，每周三、周六 20:00–24:00 开放。一关一个敌人，越往后越强。每过一关三选一强化：肘击加伤、加血、多抽牌、回血或补给，打通 8 关算通关。</span>
-              </button>
+            <div class="lobby-cat-tabs" id="lobbyCatTabs">
+              <button type="button" class="lobby-cat is-active" data-cat="match">匹配大厅</button>
+              <button type="button" class="lobby-cat" data-cat="dungeon">副本模式</button>
+              <button type="button" class="lobby-cat" data-cat="fun">娱乐模式</button>
+              <button type="button" class="lobby-cat" data-cat="event">赛事模式</button>
+            </div>
+            <div class="lobby-browser">
+              <div class="lobby-modes">
+                <button type="button" class="lobby-mode is-active" id="lobbyModeRush" data-mode="rush" data-cat="match">
+                  <span class="lobby-mode-cap">1v1v1 猛攻</span><span class="lobby-mode-num">3 人混战</span>
+                </button>
+                <button type="button" class="lobby-mode" id="lobbyModeMelee" data-mode="melee" data-cat="match">
+                  <span class="lobby-mode-cap">血战 3v3</span><span class="lobby-mode-num">6 人分队</span>
+                </button>
+                <button type="button" class="lobby-mode" id="lobbyModeBlitz" data-mode="blitz" data-cat="match">
+                  <span class="lobby-mode-cap">2v2 闪击战</span><span class="lobby-mode-num">4 人攻守</span>
+                </button>
+                <button type="button" class="lobby-mode" id="lobbyModeHunt" data-mode="hunt" data-cat="match">
+                  <span class="lobby-mode-cap">2V1 追捕战</span><span class="lobby-mode-num">3 人 · 追捕</span>
+                </button>
+                <button type="button" class="lobby-mode" id="lobbyModeDungeon" data-mode="dungeon" data-cat="dungeon">
+                  <span class="lobby-mode-cap">副本 · 围剿BOSS</span><span class="lobby-mode-num">2人联机 · 限时</span>
+                </button>
+                <button type="button" class="lobby-mode" id="lobbyModeRogue" data-mode="rogue" data-cat="dungeon">
+                  <span class="lobby-mode-cap">肉鸽闯关</span><span class="lobby-mode-num">单人 · 8关 · 限时</span>
+                </button>
+                <button type="button" class="lobby-mode" id="lobbyModeBattle" data-mode="battle" data-cat="fun">
+                  <span class="lobby-mode-cap">吃鸡大战</span><span class="lobby-mode-num">4/5/6 人</span>
+                </button>
+                <button type="button" class="lobby-mode" id="lobbyModeDuel" data-mode="duel" data-cat="fun">
+                  <span class="lobby-mode-cap">死亡大决斗</span><span class="lobby-mode-num">1v1</span>
+                </button>
+                <button type="button" class="lobby-mode" id="lobbyModeFocus" data-mode="focus" data-cat="fun">
+                  <span class="lobby-mode-cap">焦点争夺战</span><span class="lobby-mode-num">8人 · 4队</span>
+                </button>
+                <button type="button" class="lobby-mode" id="lobbyModeChase" data-mode="chase" data-cat="fun">
+                  <span class="lobby-mode-cap">2V2追击战</span><span class="lobby-mode-num">4人 · 攻守</span>
+                </button>
+                <button type="button" class="lobby-mode" id="lobbyModeBomber" data-mode="bomber" data-cat="fun">
+                  <span class="lobby-mode-cap">炸弹狂魔</span><span class="lobby-mode-num">5人 · 传炸弹</span>
+                </button>
+                <button type="button" class="lobby-mode" id="lobbyModeDemolish" data-mode="demolish" data-cat="fun">
+                  <span class="lobby-mode-cap">爆破之王</span><span class="lobby-mode-num">6人 · 3V3</span>
+                </button>
+                <button type="button" class="lobby-mode" id="lobbyModeArena" data-mode="arena" data-cat="fun">
+                  <span class="lobby-mode-cap">竞技场</span><span class="lobby-mode-num">4人 · 三选一</span>
+                </button>
+                <button type="button" class="lobby-mode" id="lobbyModeTournament" data-mode="tournament" data-cat="event">
+                  <span class="lobby-mode-cap">单挑赛 🏆</span><span class="lobby-mode-num">8人 · 门票150</span>
+                </button>
+                <button type="button" class="lobby-mode" id="lobbyModeHuntCup" data-mode="huntcup" data-cat="event">
+                  <span class="lobby-mode-cap">2V1追捕赛 🏆</span><span class="lobby-mode-num">9人 · 三组+决赛</span>
+                </button>
+                <button type="button" class="lobby-mode" id="lobbyModeBlitzCup" data-mode="blitzcup" data-cat="event">
+                  <span class="lobby-mode-cap">2V2闪击赛 🏆</span><span class="lobby-mode-num">16人 · 八组淘汰</span>
+                </button>
+                <button type="button" class="lobby-mode" id="lobbyModeChaseCup" data-mode="chasecup" data-cat="event">
+                  <span class="lobby-mode-cap">2V2追击赛 🏆</span><span class="lobby-mode-num">16人 · 八组淘汰</span>
+                </button>
+              </div>
+              <aside class="lobby-detail" id="lobbyDetail">
+                <div class="lobby-detail-head">
+                  <span class="lobby-detail-cap" id="lobbyDetailCap">—</span>
+                  <span class="lobby-detail-num" id="lobbyDetailNum"></span>
+                </div>
+                <p class="lobby-detail-desc" id="lobbyDetailDesc">从左侧点一个模式查看玩法。</p>
+                <div class="lobby-queue-pick" id="lobbyQueuePick">
+                  <span class="lobby-detail-label">对局类型</span>
+                  <button type="button" class="queue-btn is-active" data-queue="classic">经典匹配</button>
+                  <button type="button" class="queue-btn" data-queue="ranked">排位赛</button>
+                </div>
+                <p class="lobby-detail-note" id="lobbyDetailNote"></p>
+              </aside>
             </div>
             <div class="battle-players-picker is-hidden" id="dungeonStagePicker">
               <span class="battle-players-label">副本层数：</span>
@@ -3581,8 +3587,8 @@ button, input, select, textarea { touch-action: manipulation; }
  *   这样所有人打开普通链接就自动连你的后端。
  * ============================================================ */
 (function () {
-  var DEFAULT_BACKEND = 'https://sanguosha-backend.app.workbuddy.host';
-  var DEFAULT_SHARE_CODE = 'RESH73FFX4';
+  var DEFAULT_BACKEND = 'https://sanguosha-pioneer.app.workbuddy.host';
+  var DEFAULT_SHARE_CODE = 'XY4KPDEVDS';
 
   var urlParam = '';
   try {
@@ -3593,6 +3599,9 @@ button, input, select, textarea { touch-action: manipulation; }
   window.SGS_CONFIG = {
     BACKEND_URL: urlParam || DEFAULT_BACKEND || '',
     SHARE_CODE: DEFAULT_SHARE_CODE,
+    // 反作弊：客户端合法版本标识 + 服务端密钥签名（改包者无法伪造签名）。
+    CLIENT_VERSION: 'pioneer-2.0.0',
+    CLIENT_SIG: 'cc26d7dd5764a58e9f448377eff2244e0f814641d08584ce565e33530ded10e8',
   };
 })();
 
@@ -3767,6 +3776,9 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
   const CLIENT_CHARS = {
     kunkun: { name: '坤坤', image: 'char-kunkun-portrait.png', cardImage: 'char-kunkun-card.png', desc: 'ikun · 受伤时抽两张牌' },
     yunwanjia: { name: '云玩家', image: 'char-yunwanjia-portrait.png', cardImage: 'char-yunwanjia-card.png', desc: '嘴硬 · 变化' },
+    // 隐藏皮肤：仅兑换码 jiashuaikuaipao001 解锁，常人不可见。
+    kunkun_virtual: { name: '坤坤·虚拟世界', image: 'char-kunkun-virtual-portrait.png', cardImage: 'char-kunkun-virtual-card.png', desc: '坤坤技能 · 次数×2 · 更换 · 土豆', hidden: true },
+    yunwanjia_virtual: { name: '云玩家·虚拟世界', image: 'char-yunwanjia-virtual-portrait.png', cardImage: 'char-yunwanjia-virtual-card.png', desc: '云玩家技能 · 次数×2 · 更换 · 土豆', hidden: true },
   };
   /** 段位名称表，索引即 rankTier，与后端 src/db.js 的 RANK_TIERS 保持一致。 */
   const RANK_TIERS = ['倔强青铜', '秩序白银', '荣耀黄金', '尊贵铂金', '永恒钻石', '最强王者'];
@@ -3805,11 +3817,12 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     authView: el('authView'),
     profileView: el('profileView'),
     tutorialView: el('tutorialView'),
-    tabLogin: el('tabLogin'),
-    tabRegister: el('tabRegister'),
     loginForm: el('loginForm'),
-    registerForm: el('registerForm'),
     loginSubmit: el('loginSubmit'),
+    pioneerGate: el('pioneerGate'),
+    pioneerCode: el('pioneerCode'),
+    pioneerActivateBtn: el('pioneerActivateBtn'),
+    pioneerCodeError: el('pioneerCodeError'),
     registerSubmit: el('registerSubmit'),
     logoutBtn: el('logoutBtn'),
     replayTutorial: el('replayTutorial'),
@@ -3828,11 +3841,8 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     tutorialNext: el('tutorialNext'),
     tutorialSkip: el('tutorialSkip'),
     tutorialExit: el('tutorialExit'),
-    deleteForm: el('deleteForm'),
-    deleteUsername: el('deleteUsername'),
-    deletePassword: el('deletePassword'),
-    deleteAccountSubmit: el('deleteAccountSubmit'),
-    deleteMessage: el('deleteMessage'),
+    deleteForm: null, deleteUsername: null, deletePassword: null,
+    deleteAccountSubmit: null, deleteMessage: null,
     redeemCodeInput: el('redeemCodeInput'),
     redeemSubmit: el('redeemSubmit'),
     redeemMessage: el('redeemMessage'),
@@ -3847,7 +3857,9 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     coins: el('hubCoins'),
     gems: el('hubGems'),
     match: el('hubMatch'),
-    ranked: el('hubRanked'),
+    dungeon: el('hubDungeon'),
+    fun: el('hubFun'),
+    event: el('hubEvent'),
     shop: el('hubShop'),
     tzt: el('hubTzt'),
     mail: el('hubMail'),
@@ -3892,9 +3904,19 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     modeDemolish: el('lobbyModeDemolish'),
     modeHunt: el('lobbyModeHunt'),
     modeTournament: el('lobbyModeTournament'),
+    modeHuntCup: el('lobbyModeHuntCup'),
+    modeBlitzCup: el('lobbyModeBlitzCup'),
+    modeChaseCup: el('lobbyModeChaseCup'),
     modeArena: el('lobbyModeArena'),
     modeDungeon: el('lobbyModeDungeon'),
     modeRogue: el('lobbyModeRogue'),
+    catTabs: el('lobbyCatTabs'),
+    detail: el('lobbyDetail'),
+    detailCap: el('lobbyDetailCap'),
+    detailNum: el('lobbyDetailNum'),
+    detailDesc: el('lobbyDetailDesc'),
+    detailNote: el('lobbyDetailNote'),
+    queuePick: el('lobbyQueuePick'),
     season: el('lobbySeason'),
     dungeonStagePicker: el('dungeonStagePicker'),
     dungeonStageValue: el('dungeonStageValue'),
@@ -3993,6 +4015,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     battle: null,
     // 大厅 / 对战运行时状态。
     lobbyMode: 'rush',
+    lobbyCategory: 'match',
     battlePlayers: 4,      // 吃鸡大战人数 4/5/6
     dungeonStage: 1,       // 副本层数（受已解锁上限约束）
     dungeonMaxStage: 1,    // 服务端返回的已解锁最高层
@@ -4118,12 +4141,6 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
   const rules = {
     loginUsername: { validate: checkLoginName, error: 'loginUsernameError' },
     loginPassword: { validate: checkLoginPassword, error: 'loginPasswordError' },
-    regUsername: { validate: checkUsername, error: 'regUsernameError' },
-    regEmail: { validate: checkEmail, error: 'regEmailError' },
-    regPassword: { validate: checkPassword, error: 'regPasswordError' },
-    regConfirm: { validate: checkConfirm, error: 'regConfirmError' },
-    deleteUsername: { validate: checkLoginName, error: 'deleteUsernameError' },
-    deletePassword: { validate: checkLoginPassword, error: 'deletePasswordError' },
   };
 
   /**
@@ -4134,10 +4151,12 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
    */
   function renderFieldError(inputId, force) {
     const rule = rules[inputId];
-    const input = /** @type {HTMLInputElement} */ (el(inputId));
+    if (!rule) return true;
+    const input = /** @type {HTMLInputElement|null} */ (el(inputId));
     const box = el(rule.error);
+    if (!input) return true;
     const message = (force === true || touched.has(inputId)) ? rule.validate(input.value) : '';
-    box.textContent = message;
+    if (box) box.textContent = message;
     input.classList.toggle('has-error', message.length > 0);
     return message.length === 0;
   }
@@ -4148,9 +4167,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
    * @returns {boolean}
    */
   function validateForm(formId) {
-    const ids = formId === 'login'
-      ? ['loginUsername', 'loginPassword']
-      : ['regUsername', 'regEmail', 'regPassword', 'regConfirm'];
+    const ids = formId === 'login' ? ['loginUsername', 'loginPassword'] : [];
     let ok = true;
     for (const id of ids) {
       touched.add(id);
@@ -4197,6 +4214,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
 
   async function api(url, options) {
     const opts = options || {};
+    const c = window.SGS_CONFIG || {};
     if (backendBase() && typeof url === 'string' && url.charAt(0) === '/') {
       url = backendBase() + url;
     }
@@ -4204,6 +4222,9 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     /** @type {Record<string, string>} */
     const headers = { Accept: 'application/json' };
     if (opts.body) headers['Content-Type'] = 'application/json';
+    // 反作弊：每个请求上报客户端版本签名，服务端校验客户端文件是否被篡改。
+    if (c.CLIENT_VERSION) headers['X-SGS-Client-Version'] = String(c.CLIENT_VERSION);
+    if (c.CLIENT_SIG) headers['X-SGS-Client-Sig'] = String(c.CLIENT_SIG);
     const token = readToken();
     if (token) {
       headers.Authorization = 'Bearer ' + token;
@@ -4262,8 +4283,9 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
    */
   function setLoading(active, button) {
     state.loading = active;
-    const buttons = [dom.loginSubmit, dom.registerSubmit, dom.logoutBtn, dom.deleteAccountSubmit];
+    const buttons = [dom.loginSubmit, dom.registerSubmit, dom.logoutBtn, dom.deleteAccountSubmit, dom.pioneerActivateBtn];
     for (const btn of buttons) {
+      if (!btn) continue;
       btn.disabled = active;
       btn.classList.toggle('is-loading', active && btn === button);
     }
@@ -4275,17 +4297,9 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
    */
   function switchTab(tab) {
     if (state.loading) return;
-    state.tab = tab;
-    const isLogin = tab === 'login';
-    dom.tabLogin.classList.toggle('is-active', isLogin);
-    dom.tabRegister.classList.toggle('is-active', !isLogin);
-    dom.tabLogin.setAttribute('aria-selected', String(isLogin));
-    dom.tabRegister.setAttribute('aria-selected', String(!isLogin));
-    dom.loginForm.classList.toggle('is-hidden', !isLogin);
-    dom.registerForm.classList.toggle('is-hidden', isLogin);
-    dom.authTip.textContent = isLogin
-      ? '还没账号？切到「注册」，凭邮箱入坑。'
-      : '用户名和邮箱都不能撞，注册完直接开整。';
+    // 先锋版只有登录：无注册/找回入口，这里仅保留清理态（兼容旧调用）。
+    if (dom.pioneerGate) dom.pioneerGate.classList.add('is-hidden');
+    if (dom.authTip) dom.authTip.textContent = '使用正式版账号登录；首次进入先锋版需邀请码激活。';
     touched.clear();
     clearAllFieldErrors();
     clearMessage();
@@ -5013,8 +5027,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
 
   /* ---------------- 事件绑定 ---------------- */
 
-  dom.tabLogin.addEventListener('click', function () { switchTab('login'); });
-  dom.tabRegister.addEventListener('click', function () { switchTab('register'); });
+  // 先锋版无注册/找回入口，tab 切换逻辑保留函数但不绑定。
 
   for (const id of Object.keys(rules)) {
     const input = el(id);
@@ -5054,51 +5067,64 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
         body: {
           username: /** @type {HTMLInputElement} */ (el('loginUsername')).value.trim(),
           password: /** @type {HTMLInputElement} */ (el('loginPassword')).value,
+          client: 'pioneer', // 先锋版客户端：需要一次性邀请码资格
         },
       });
+      if (dom.pioneerGate) dom.pioneerGate.classList.add('is-hidden');
       saveToken(data.token);
       enterApp(data.user);
     } catch (err) {
-      setMessage(dom.formMessage, err.message || '登录失败，请稍后重试', 'error');
+      // 首次登录先锋版需要邀请码：展开资格门，让用户填码激活。
+      if (err && err.code === 'CLIENT_VERSION_INVALID') {
+        // 反作弊：客户端文件校验失败，醒目弹窗提示并阻止登录。
+        setMessage(dom.formMessage, err.message || '您的客户端版本有问题，请更新后重试', 'error');
+        window.alert('您的客户端版本有问题，请更新后重试。');
+      } else if (err && err.code === 'PIONEER_INVITE_REQUIRED') {
+        if (dom.pioneerGate) dom.pioneerGate.classList.remove('is-hidden');
+        if (dom.pioneerCodeError) dom.pioneerCodeError.textContent = '';
+        setMessage(dom.formMessage, '该账号尚未获得先锋版资格，请在下方输入邀请码激活', 'error');
+      } else {
+        setMessage(dom.formMessage, err.message || '登录失败，请稍后重试', 'error');
+      }
     } finally {
       setLoading(false, dom.loginSubmit);
     }
   });
 
-  dom.registerForm.addEventListener('submit', async function (event) {
-    event.preventDefault();
-    if (state.loading) return;
-    clearMessage();
-    if (!validateForm('register')) return;
-    // 用户协议：必须勾选同意才能注册
-    const agreeBox = /** @type {HTMLInputElement|null} */ (el('regAgree'));
-    if (!agreeBox || !agreeBox.checked) {
-      const errBox = el('regAgreeError');
-      if (errBox) errBox.textContent = '请先阅读并同意《用户协议》';
-      return;
-    }
-    setLoading(true, dom.registerSubmit);
-    try {
-      const data = await api('/api/register', {
-        method: 'POST',
-        body: {
-          username: /** @type {HTMLInputElement} */ (el('regUsername')).value.trim(),
-          email: /** @type {HTMLInputElement} */ (el('regEmail')).value.trim(),
-          code: /** @type {HTMLInputElement} */ (el('regCode')).value.trim(),
-          password: /** @type {HTMLInputElement} */ (el('regPassword')).value,
-          securityQuestion: /** @type {HTMLSelectElement} */ (el('regSecurityQ')).value,
-          securityAnswer: /** @type {HTMLInputElement} */ (el('regSecurityA')).value.trim(),
-          agreementAccepted: true,
-        },
-      });
-      saveToken(data.token);
-      enterApp(data.user);
-    } catch (err) {
-      setMessage(dom.formMessage, err.message || '注册失败，请稍后重试', 'error');
-    } finally {
-      setLoading(false, dom.registerSubmit);
-    }
-  });
+  // 先锋版：邀请码「激活并登录」——免登录凭 用户名+密码+邀请码 激活资格，然后重新登录。
+  if (dom.pioneerActivateBtn) {
+    dom.pioneerActivateBtn.addEventListener('click', async function () {
+      if (state.loading) return;
+      const code = (dom.pioneerCode && dom.pioneerCode.value.trim()) || '';
+      if (!code) {
+        if (dom.pioneerCodeError) dom.pioneerCodeError.textContent = '请输入邀请码';
+        return;
+      }
+      const username = (el('loginUsername') && el('loginUsername').value.trim()) || '';
+      const password = (el('loginPassword') && el('loginPassword').value) || '';
+      if (!username || !password) {
+        if (dom.pioneerCodeError) dom.pioneerCodeError.textContent = '请先在上方填写用户名和密码';
+        return;
+      }
+      setLoading(true, dom.pioneerActivateBtn);
+      try {
+        await api('/api/pioneer/activate', {
+          method: 'POST',
+          body: { username, password, code },
+        });
+        if (dom.pioneerCodeError) dom.pioneerCodeError.textContent = '';
+        setMessage(dom.formMessage, '资格已激活，正在登录…', 'ok');
+        // 激活成功后重新提交登录（此时已具备资格，可通过先锋门槛）。
+        dom.loginForm.requestSubmit();
+      } catch (err) {
+        const msg = err && err.message ? err.message : '激活失败，请检查邀请码';
+        if (dom.pioneerCodeError) dom.pioneerCodeError.textContent = msg;
+      } finally {
+        setLoading(false, dom.pioneerActivateBtn);
+      }
+    });
+  }
+
 
   // 注销账号：输入账号密码，校验通过后永久删除自身账号并退回登录页。
   // 与登录共用同一套后端校验，因此「账号不存在 / 密码错误」都会得到统一的 401。
@@ -5128,37 +5154,6 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     if (errBox && agreeBox.checked) errBox.textContent = '';
   });
 
-  dom.deleteForm.addEventListener('submit', async function (event) {
-    event.preventDefault();
-    if (state.loading) return;
-    setMessage(dom.deleteMessage, '', null);
-    touched.add('deleteUsername');
-    touched.add('deletePassword');
-    const okName = renderFieldError('deleteUsername', true);
-    const okPwd = renderFieldError('deletePassword', true);
-    if (!okName || !okPwd) return;
-    setLoading(true, dom.deleteAccountSubmit);
-    try {
-      await api('/api/account/delete', {
-        method: 'POST',
-        body: {
-          username: /** @type {HTMLInputElement} */ (el('deleteUsername')).value.trim(),
-          password: /** @type {HTMLInputElement} */ (el('deletePassword')).value,
-        },
-      });
-      // 注销即登出：本地凭证清空、表单复位，回到登录页。
-      clearToken();
-      /** @type {HTMLInputElement} */ (el('deleteUsername')).value = '';
-      /** @type {HTMLInputElement} */ (el('deletePassword')).value = '';
-      clearAllFieldErrors();
-      showAuth();
-      setMessage(dom.formMessage, '账号已注销', 'ok');
-    } catch (err) {
-      setMessage(dom.deleteMessage, err.message || '注销失败，请稍后重试', 'error');
-    } finally {
-      setLoading(false, dom.deleteAccountSubmit);
-    }
-  });
 
   // ===== 找回密码 / 设置 / 快捷注销（登录页小按钮） =====
   /** 解析密保答案：老账号没密保时用「段位,傻币」兜底 */
@@ -5201,7 +5196,8 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     }
   }
 
-  el('forgotBtn').addEventListener('click', function () {
+  const forgotBtn = el('forgotBtn'); // 先锋版已删除入口，保留弹窗逻辑但无触发点
+  if (forgotBtn) forgotBtn.addEventListener('click', function () {
     el('forgotModal').classList.remove('is-hidden');
     setMessage(el('forgotMessage'), '', null);
     el('fgQuestionHint').textContent = '';
@@ -5325,11 +5321,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     }
   });
 
-  // 快捷注销按钮：滚动到已有的注销表单并聚焦
-  el('quickDeleteBtn').addEventListener('click', function () {
-    el('deleteForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    /** @type {HTMLInputElement} */ (el('deleteUsername')).focus();
-  });
+  // 先锋版无注销账号入口（注销请到正式版）。
 
   /** 退出登录：清除本地凭证并回到登录页（主页与教程共用）。 @returns {Promise<void>} */
   async function doLogout() {
@@ -5433,6 +5425,8 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     if (id === 'gengwang') return '梗王';
     if (id === 'kunkun') return '坤坤';
     if (id === 'yunwanjia') return '云玩家';
+    if (id === 'kunkun_virtual') return '坤坤·虚拟世界';
+    if (id === 'yunwanjia_virtual') return '云玩家·虚拟世界';
     return id || '';
   }
   /** 角色头像 src：已解锁专属立绘的角色走专属素材，其余沿用路人甲。 */
@@ -5815,17 +5809,77 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     lobby.userName.textContent = currentUser && currentUser.username ? currentUser.username : '—';
     lobby.userEmail.textContent = currentUser && currentUser.email ? currentUser.email : '—';
     const modeSummaries = {
-      duel: '【娱乐模式 · 无排位】双方 4 血 / 翻牌对决 / 技能牌：雷达与红温',
-      focus: '【排位赛】8人4队 · 先2张跑占焦点 · 先6分队胜',
-      chase: '【娱乐模式 · 无排位】守方每人3张跑撤退 · 攻方等2回合无限复活',
-      bomber: '【娱乐模式 · 无排位】全员3血无技能 · 炸弹3回合引爆 · 身份与牌数全隐藏',
-      demolish: '【娱乐模式 · 无排位】攻方2跑安放 · 守方每人3跑拆弹 · 隐藏对手信息',
-      hunt: '【排位赛】追捕者手牌+1 · 逃跑者血量-1 · 打相同的跑可反制追捕',
-      tournament: '【赛事模式 · 门票 150 金币】8 人 A/B 两组 1V1 淘汰 · 冠军 500 金币 + 100 傻钻',
-      arena: '【竞技场】角色随机 · 所有抽牌都要三选一（选 1 张，余 2 张回牌底）',
-      dungeon: '【娱乐模式 · 2 人联机】两人合作围剿高血量 BOSS · BOSS 会召唤小兵 · 通关解锁下一层',
-      rogue: '【娱乐模式 · 单人】8 关连闯 · 每过一关三选一强化 · 越打越强',
+      rush: '三人各自为战，活到最后的人获胜。',
+      melee: '六人分两队对抗，配合队友打崩对面。',
+      blitz: '攻方打6张跑占领点位，守方死守20回合；攻方1点人力复活，守方无限复活。',
+      hunt: '逃跑者每人3张跑逃离；追捕者手牌+1、打相同的跑可反制并造成2伤，死后等2回合复活一次。',
+      dungeon: '每周三、周六 20:00–24:00 限时开放。两人组队挑战高血量 BOSS，BOSS 定期召唤小兵；打倒 BOSS 解锁下一层。',
+      rogue: '每周三、周六 20:00–24:00 限时开放。单人 8 关连闯，每过一关三选一强化，越打越强。',
+      battle: '每10回合缩圈，打「跑」躲毒。毒圈每回合2点不可反制伤害；杀人抢淘汰王，最后存活者吃鸡。',
+      duel: '双方4血无技能。每回合选打自己或对方，翻牌：肘击掉1血，闪现抽1牌+1技能牌。',
+      focus: '8人4队争抢焦点，先2张跑占领；占领期间每回合+1分，击杀也+1分，先6分获胜。',
+      chase: '守方每人打3张跑撤退且不可复活；攻方消灭守方获胜，自己死亡等2回合无限复活。',
+      bomber: '无隐藏身份，全员3血。人人都能打出「制造炸弹」往手上加炸弹；个人回合结束时炸弹升级为「即将爆炸」，可出牌传给别人，回合结束时爆炸造成3点伤害。活到最后者获胜。',
+      demolish: '攻方随机一人打2张跑安放炸弹；守方每人独立打3张跑拆弹。只能看友方手牌数，看不到敌人出牌。',
+      arena: '角色随机。所有抽牌（含起手牌）都要从牌顶翻三张选一张，剩下两张按原顺序放回牌底。',
+      tournament: '8人分A/B两组，每组4人单败淘汰；组内冠军进总决赛。门票150金币，冠军500金币+100傻钻。',
+      huntcup: '9人分三组，每组1追捕+2逃跑；三组胜者进决赛再打一轮2V1，最后的赢家夺冠。逐场进行，可观战其他对局。',
+      blitzcup: '16人分八组打2V2闪击战，每组胜方整队晋级；8强→4强→2强→决赛，逐轮淘汰直到冠军。逐场进行，可观战。',
+      chasecup: '16人分八组打2V2追击战，每组胜方整队晋级；8强→4强→2强→决赛，逐轮淘汰直到冠军。逐场进行，可观战。',
     };
+    // 详情栏：分类、容量、玩法说明、是否支持排位。
+    const MODE_META = {
+      rush: ['3 人混战', true], melee: ['6 人分队', true], blitz: ['4 人攻守', true], hunt: ['3 人追捕', true],
+      dungeon: ['2 人联机 · 限时', false], rogue: ['单人 8 关 · 限时', false],
+      battle: ['4/5/6 人', false], duel: ['1v1', false], focus: ['8 人 4 队', true],
+      chase: ['4 人攻守', true], bomber: ['5 人', false], demolish: ['6 人', false], arena: ['4 人', false],
+      tournament: ['8 人 · 门票 150', false], huntcup: ['9 人 · 三组', false],
+      blitzcup: ['16 人 · 八组', false], chasecup: ['16 人 · 八组', false],
+    };
+    const CAT_LABEL = { match: '匹配大厅', dungeon: '副本模式', fun: '娱乐模式', event: '赛事模式' };
+    // 按分类筛选左侧名单；当前选中模式若不在本分类，自动切到该分类第一个。
+    const ALL_MODES = [];
+    lobby.view.querySelectorAll('.lobby-modes .lobby-mode').forEach(function (b) {
+      ALL_MODES.push({ mode: b.getAttribute('data-mode'), cat: b.getAttribute('data-cat') });
+    });
+    const inCat = ALL_MODES.filter(function (m) { return m.cat === state.lobbyCategory; });
+    if (!inCat.some(function (m) { return m.mode === state.lobbyMode; }) && inCat.length) {
+      state.lobbyMode = inCat[0].mode;
+    }
+    function modeButton(mode) {
+      return lobby.view.querySelector('.lobby-modes .lobby-mode[data-mode="' + mode + '"]');
+    }
+    ALL_MODES.forEach(function (m) {
+      const btn = modeButton(m.mode);
+      if (!btn) return;
+      btn.classList.toggle('is-hidden', m.cat !== state.lobbyCategory);
+      btn.classList.toggle('is-active', m.mode === state.lobbyMode);
+    });
+    if (lobby.catTabs) {
+      lobby.catTabs.querySelectorAll('.lobby-cat').forEach(function (tab) {
+        tab.classList.toggle('is-active', tab.getAttribute('data-cat') === state.lobbyCategory);
+      });
+    }
+    // 详情栏内容
+    const meta = MODE_META[state.lobbyMode] || ['', false];
+    const modeBtn = modeButton(state.lobbyMode);
+    const capText = modeBtn && modeBtn.querySelector('.lobby-mode-cap')
+      ? modeBtn.querySelector('.lobby-mode-cap').textContent : state.lobbyMode;
+    if (lobby.detailCap) lobby.detailCap.textContent = capText;
+    if (lobby.detailNum) lobby.detailNum.textContent = meta[0] || '';
+    if (lobby.detailDesc) lobby.detailDesc.textContent = modeSummaries[state.lobbyMode] || '选择模式查看玩法。';
+    const rankedAllowed = meta[1] !== false;
+    if (lobby.queuePick) {
+      lobby.queuePick.classList.toggle('is-hidden', !rankedAllowed);
+      lobby.queuePick.querySelectorAll('.queue-btn').forEach(function (q) {
+        q.classList.toggle('is-active', q.getAttribute('data-queue') === state.queueType);
+      });
+    }
+    if (lobby.detailNote) {
+      lobby.detailNote.textContent = rankedAllowed
+        ? '排位赛赢局升星、输局掉星；经典匹配不影响段位。'
+        : (CAT_LABEL[state.lobbyCategory] || '') + ' · 该模式仅经典匹配，无排位。';
+    }
     if (modeSummaries[state.lobbyMode]) {
       lobby.rulesSummary.textContent = modeSummaries[state.lobbyMode];
     } else {
@@ -6333,6 +6387,12 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       if (unlocked.indexOf('yunwanjia') >= 0) {
         options.push({ id: 'yunwanjia', name: '云玩家', desc: CLIENT_CHARS.yunwanjia.desc, img: CHAR_ASSET + CLIENT_CHARS.yunwanjia.image });
       }
+      if (unlocked.indexOf('kunkun_virtual') >= 0) {
+        options.push({ id: 'kunkun_virtual', name: '坤坤·虚拟世界', desc: CLIENT_CHARS.kunkun_virtual.desc, img: CHAR_ASSET + CLIENT_CHARS.kunkun_virtual.image });
+      }
+      if (unlocked.indexOf('yunwanjia_virtual') >= 0) {
+        options.push({ id: 'yunwanjia_virtual', name: '云玩家·虚拟世界', desc: CLIENT_CHARS.yunwanjia_virtual.desc, img: CHAR_ASSET + CLIENT_CHARS.yunwanjia_virtual.image });
+      }
       room.charList.innerHTML = options.map(function (c) {
         return '<button type="button" class="room-char-option' + (me.characterId === c.id ? ' is-active' : '') + '"'
           + ' data-room-char="' + c.id + '">'
@@ -6724,7 +6784,8 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       playFlashEl.className = 'game-play-flash';
       document.body.appendChild(playFlashEl);
     }
-    const who = play.isBot ? (play.playerName || 'AI') : (play.playerName || '你');
+    // 先锋版：玩家可见界面一律用中性人名，不暴露 isBot 身份。
+    const who = play.playerName || '你';
     // 显示目标：优先用 isAttack + targetName，兼容旧快照（无 isAttack 但有 targetName）。
     const sub = play.targetName
       ? '对 ' + escapeHtml(play.targetName) + ' 使用'
@@ -6774,7 +6835,8 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
    * @returns {string} 已转义的战报文案。
    */
   function playLogText(play) {
-    const who = escapeHtml(play.playerName || (play.isBot ? 'AI' : '玩家'));
+    // 先锋版：战报一律用中性人名，不标注人机。
+    const who = escapeHtml(play.playerName || '玩家');
     const card = escapeHtml(play.cardName || cardInfo(play.cardId).name || '一张牌');
     let text = who + ' 使用「' + card + '」';
     if (play.targetName) text += ' → ' + escapeHtml(play.targetName);
@@ -6798,7 +6860,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       return plays.slice(-6).map(function (play) {
         let cls = 'game-log-play';
         if (play.damage > 0) cls += ' game-log-play-dmg';
-        if (play.isBot) cls += ' game-log-play-bot';
+        // 先锋版：不再按 isBot 淡化战报，人机与真人显示一致。
         return '<span class="' + cls + '">' + playLogText(play) + '</span>';
       }).join('');
     }
@@ -8149,8 +8211,20 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
   hub.mail.addEventListener('click', openMail);
   el('hubSettings').addEventListener('click', openSettings);
   el('mailClose').addEventListener('click', function () { mailModal().classList.add('is-hidden'); });
-  hub.match.addEventListener('click', function () { showLobbyAs(false); });
-  hub.ranked.addEventListener('click', function () { showLobbyAs(true); });
+  /** 从主界面分类入口进入大厅：设置分类 + 该分类默认模式，再渲染。 */
+  function enterLobbyCategory(btn) {
+    if (!btn) return;
+    const cat = btn.getAttribute('data-lobby-category') || 'match';
+    const def = btn.getAttribute('data-default-mode') || 'rush';
+    state.lobbyCategory = cat;
+    state.lobbyMode = def;
+    state.queueType = 'classic';
+    showLobby();
+  }
+  hub.match.addEventListener('click', function () { enterLobbyCategory(hub.match); });
+  if (hub.dungeon) hub.dungeon.addEventListener('click', function () { enterLobbyCategory(hub.dungeon); });
+  if (hub.fun) hub.fun.addEventListener('click', function () { enterLobbyCategory(hub.fun); });
+  if (hub.event) hub.event.addEventListener('click', function () { enterLobbyCategory(hub.event); });
   hub.shop.addEventListener('click', function () { showShop(); });
   hub.tzt.addEventListener('click', function () { window.open('tzt.html', '_blank'); });
   hub.logout.addEventListener('click', doLogout);
@@ -8232,6 +8306,31 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
   if (lobby.modeHunt) lobby.modeHunt.addEventListener('click', function () { state.lobbyMode = 'hunt'; renderLobby(); });
   if (lobby.modeTournament) lobby.modeTournament.addEventListener('click', function () { state.lobbyMode = 'tournament'; renderLobby(); });
   if (lobby.modeArena) lobby.modeArena.addEventListener('click', function () { state.lobbyMode = 'arena'; renderLobby(); });
+  if (lobby.modeHuntCup) lobby.modeHuntCup.addEventListener('click', function () { state.lobbyMode = 'huntcup'; renderLobby(); });
+  if (lobby.modeBlitzCup) lobby.modeBlitzCup.addEventListener('click', function () { state.lobbyMode = 'blitzcup'; renderLobby(); });
+  if (lobby.modeChaseCup) lobby.modeChaseCup.addEventListener('click', function () { state.lobbyMode = 'chasecup'; renderLobby(); });
+  // 分类 tab：切换左侧模式名单，并自动选中该分类第一个模式。
+  if (lobby.catTabs) {
+    lobby.catTabs.querySelectorAll('.lobby-cat').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        const cat = tab.getAttribute('data-cat');
+        state.lobbyCategory = cat;
+        const first = Array.from(lobby.view.querySelectorAll('.lobby-modes .lobby-mode'))
+          .find(function (b) { return b.getAttribute('data-cat') === cat && !b.classList.contains('is-locked'); });
+        if (first) state.lobbyMode = first.getAttribute('data-mode');
+        renderLobby();
+      });
+    });
+  }
+  // 详情栏：经典匹配 / 排位切换。
+  if (lobby.queuePick) {
+    lobby.queuePick.querySelectorAll('.queue-btn').forEach(function (q) {
+      q.addEventListener('click', function () {
+        state.queueType = q.getAttribute('data-queue') === 'ranked' ? 'ranked' : 'classic';
+        renderLobby();
+      });
+    });
+  }
   // 副本 / 肉鸽是限时模式：未开放时点击只提示开放时段，不切换选中态。
   function guardLimitedMode(mode, apply) {
     const st = state.limited[mode];
