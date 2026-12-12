@@ -1917,13 +1917,7 @@ body.tut-landscape .card-inner { display: block; }
   gap: clamp(14px, 2vw, 32px);
   background: #eef1f9;
 }
-/* 先锋版：首次登录邀请码资格门 */
-.pioneer-gate {
-  margin-top: 4px; padding: 12px; border: 2px dashed var(--purple);
-  border-radius: 12px; background: rgba(109,59,255,.07);
-}
-.pioneer-gate-tip { margin: 0 0 10px; font-size: 12px; line-height: 1.55; color: var(--purple-deep); font-weight: 700; }
-.pioneer-gate .field { margin: 0; }
+/* 登录区 */
 .auth-brand { display: flex; flex-direction: column; gap: 16px; padding: clamp(20px, 3vw, 40px); }
 .auth-panel { display: flex; flex-direction: column; gap: 14px; padding: clamp(20px, 3vw, 40px); }
 .auth-brand-kicker { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--purple); }
@@ -2501,7 +2495,7 @@ button, input, select, textarea { touch-action: manipulation; }
   font-size: 22px; font-weight: 900; transform: rotate(-6deg);
 }
 .hub-title { font-size: 24px; font-weight: 900; color: var(--ink, #1a1430); }
-/* 先锋版角标：WorkBuddy 部署版=先锋版，功能先于此上架，稳定后再进 GitHub 正式版 */
+/* 正式版 */
 .hub-pioneer {
   font-size: 12px; font-weight: 900; letter-spacing: .06em;
   color: #fff; background: linear-gradient(135deg, #7c3aed, #ec4899);
@@ -2904,13 +2898,14 @@ button, input, select, textarea { touch-action: manipulation; }
             </div>
             <div class="auth-brand-block">
               <h2 class="auth-brand-label">关于账号</h2>
-              <p class="auth-brand-text">先锋版使用正式版账号登录，账号密码与正式版一致。</p>
-              <p class="auth-brand-text">先锋版不提供注册与找回，请前往正式版办理；首次登录先锋版需邀请码激活。</p>
+              <p class="auth-brand-text">注册使用邮箱，用户名与邮箱均不可重复；忘记密码可用密保或邮箱找回。</p>
+              <p class="auth-brand-text">账号数据保存在云端服务器，注册登录均需联网。</p>
             </div>
           </div>
           <div class="auth-panel">
-            <div class="tabs" role="tablist" aria-label="登录先锋版">
-              <span class="tab is-active" role="tab" aria-selected="true">先锋版登录</span>
+            <div class="tabs" role="tablist" aria-label="登录或注册">
+              <button type="button" class="tab is-active" id="tabLogin" role="tab" aria-selected="true" aria-controls="loginForm" data-tab="login">登 录</button>
+              <button type="button" class="tab" id="tabRegister" role="tab" aria-selected="false" aria-controls="registerForm" data-tab="register">注 册</button>
             </div>
 
             <form id="loginForm" class="form" novalidate autocomplete="on">
@@ -2928,24 +2923,74 @@ button, input, select, textarea { touch-action: manipulation; }
                 <p class="field-error" id="loginPasswordError"></p>
               </div>
               <button type="submit" class="seal-btn" id="loginSubmit"><span class="btn-label">登 录</span></button>
-              <div id="pioneerGate" class="pioneer-gate is-hidden">
-                <p class="pioneer-gate-tip">该账号首次登录先锋版，请输入专属邀请码激活资格（一次性，激活后永久有效）。没有邀请码请先到官网「申请资格」填写问卷。</p>
-                <div class="field">
-                  <label for="pioneerCode">先锋邀请码</label>
-                  <div class="code-wrap">
-                    <input type="text" id="pioneerCode" name="pioneerCode" placeholder="例如 SGS-XXXXXXXXXXXXXXXX" autocomplete="off" maxlength="40">
-                    <button type="button" class="code-send-btn" id="pioneerActivateBtn">激活并登录</button>
-                  </div>
-                  <p class="field-error" id="pioneerCodeError"></p>
-                </div>
-              </div>
               <div class="auth-mini-actions">
+                <button type="button" class="auth-mini-btn" id="forgotBtn">找回密码</button>
                 <button type="button" class="auth-mini-btn" id="settingsBtn">设置</button>
+                <button type="button" class="auth-mini-btn" id="quickDeleteBtn">注销账号</button>
               </div>
+            </form>
+
+            <form id="registerForm" class="form is-hidden" novalidate autocomplete="on">
+              <div class="field">
+                <label for="regUsername">用户名</label>
+                <input type="text" id="regUsername" name="username" placeholder="3–20 位中英文、数字或下划线" autocomplete="username" maxlength="20">
+                <p class="field-error" id="regUsernameError"></p>
+              </div>
+              <div class="field">
+                <label for="regEmail">邮箱</label>
+                <div class="code-wrap">
+                  <input type="email" id="regEmail" name="email" placeholder="用于登录，例如 name@example.com" autocomplete="email" maxlength="254">
+                  <button type="button" class="code-send-btn" id="regSendCode">发送验证码</button>
+                </div>
+                <p class="field-error" id="regEmailError"></p>
+                <p class="field-hint" id="regCodeError"></p>
+              </div>
+              <div class="field">
+                <label for="regCode">邮箱验证码</label>
+                <input type="text" id="regCode" name="code" placeholder="填写邮箱收到的6位验证码" autocomplete="off" maxlength="12">
+                <p class="field-error" id="regCodeError2"></p>
+              </div>
+              <div class="field">
+                <label for="regPassword">密码</label>
+                <div class="password-wrap">
+                  <input type="password" id="regPassword" name="password" placeholder="至少 8 位，含字母与数字" autocomplete="new-password" maxlength="128">
+                  <button type="button" class="toggle-pwd" data-target="regPassword" aria-label="显示密码">显示</button>
+                </div>
+                <p class="field-error" id="regPasswordError"></p>
+              </div>
+              <div class="field">
+                <label for="regConfirm">确认密码</label>
+                <div class="password-wrap">
+                  <input type="password" id="regConfirm" name="confirm" placeholder="请再次输入密码" autocomplete="new-password" maxlength="128">
+                  <button type="button" class="toggle-pwd" data-target="regConfirm" aria-label="显示密码">显示</button>
+                </div>
+                <p class="field-error" id="regConfirmError"></p>
+              </div>
+              <div class="field">
+                <label for="regSecurityQ">密保问题（用于找回密码）</label>
+                <select id="regSecurityQ" name="securityQuestion" class="redeem-input">
+                  <option value="你的段位是什么？">你的段位是什么？</option>
+                  <option value="你最喜欢的卡牌是？">你最喜欢的卡牌是？</option>
+                  <option value="你的出生城市是？">你的出生城市是？</option>
+                  <option value="你最好的朋友叫啥？">你最好的朋友叫啥？</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="regSecurityA">密保答案</label>
+                <input type="text" id="regSecurityA" name="securityAnswer" placeholder="牢记此答案，找回密码要用" autocomplete="off" maxlength="80">
+                <p class="field-error" id="regSecurityAError"></p>
+              </div>
+              <label class="agree-row" for="regAgree">
+                <input type="checkbox" id="regAgree">
+                <span>我已阅读并同意 <button type="button" class="link-btn" id="btnViewAgreement" data-from="register">《用户协议》</button></span>
+              </label>
+              <p class="field-error" id="regAgreeError"></p>
+              <button type="submit" class="seal-btn" id="registerSubmit"><span class="btn-label">注 册</span></button>
             </form>
 
 
             <p class="form-message" id="formMessage" role="alert" aria-live="polite"></p>
+            <p class="tip" id="authTip">还没账号？切到「注册」，凭邮箱入坑。</p>
           </div>
         </div>
 
@@ -2992,7 +3037,6 @@ button, input, select, textarea { touch-action: manipulation; }
           <div class="hub-head">
             <span class="hub-seal" aria-hidden="true">梗</span>
             <span class="hub-title">三国傻</span>
-            <span class="hub-pioneer" title="先锋版：新功能先在此上架，稳定后进入 GitHub 正式版">先锋版</span>
             <button type="button" class="hub-mail-btn hub-social-btn" id="hubSocial">👥 好友 <span id="hubChatBadge" class="hub-mail-badge is-hidden">0</span></button>
             <button type="button" class="hub-mail-btn" id="hubMail">📮 邮件 <span id="hubMailBadge" class="hub-mail-badge is-hidden">0</span></button>
             <button type="button" class="hub-mail-btn" id="hubSettings">⚙ 设置</button>
@@ -3587,8 +3631,8 @@ button, input, select, textarea { touch-action: manipulation; }
  *   这样所有人打开普通链接就自动连你的后端。
  * ============================================================ */
 (function () {
-  var DEFAULT_BACKEND = 'https://sanguosha-pioneer.app.workbuddy.host';
-  var DEFAULT_SHARE_CODE = 'XY4KPDEVDS';
+  var DEFAULT_BACKEND = 'https://sanguosha-backend.app.workbuddy.host';
+  var DEFAULT_SHARE_CODE = 'RESH73FFX4';
 
   var urlParam = '';
   try {
@@ -3599,9 +3643,6 @@ button, input, select, textarea { touch-action: manipulation; }
   window.SGS_CONFIG = {
     BACKEND_URL: urlParam || DEFAULT_BACKEND || '',
     SHARE_CODE: DEFAULT_SHARE_CODE,
-    // 反作弊：客户端合法版本标识 + 服务端密钥签名（改包者无法伪造签名）。
-    CLIENT_VERSION: 'pioneer-2.0.0',
-    CLIENT_SIG: 'cc26d7dd5764a58e9f448377eff2244e0f814641d08584ce565e33530ded10e8',
   };
 })();
 
@@ -3817,12 +3858,11 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     authView: el('authView'),
     profileView: el('profileView'),
     tutorialView: el('tutorialView'),
+    tabLogin: el('tabLogin'),
+    tabRegister: el('tabRegister'),
     loginForm: el('loginForm'),
     loginSubmit: el('loginSubmit'),
-    pioneerGate: el('pioneerGate'),
-    pioneerCode: el('pioneerCode'),
-    pioneerActivateBtn: el('pioneerActivateBtn'),
-    pioneerCodeError: el('pioneerCodeError'),
+    registerForm: el('registerForm'),
     registerSubmit: el('registerSubmit'),
     logoutBtn: el('logoutBtn'),
     replayTutorial: el('replayTutorial'),
@@ -4141,6 +4181,10 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
   const rules = {
     loginUsername: { validate: checkLoginName, error: 'loginUsernameError' },
     loginPassword: { validate: checkLoginPassword, error: 'loginPasswordError' },
+    regUsername: { validate: checkUsername, error: 'regUsernameError' },
+    regEmail: { validate: checkEmail, error: 'regEmailError' },
+    regPassword: { validate: checkPassword, error: 'regPasswordError' },
+    regConfirm: { validate: checkConfirm, error: 'regConfirmError' },
   };
 
   /**
@@ -4167,7 +4211,9 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
    * @returns {boolean}
    */
   function validateForm(formId) {
-    const ids = formId === 'login' ? ['loginUsername', 'loginPassword'] : [];
+    const ids = formId === 'login'
+      ? ['loginUsername', 'loginPassword']
+      : ['regUsername', 'regEmail', 'regPassword', 'regConfirm'];
     let ok = true;
     for (const id of ids) {
       touched.add(id);
@@ -4283,7 +4329,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
    */
   function setLoading(active, button) {
     state.loading = active;
-    const buttons = [dom.loginSubmit, dom.registerSubmit, dom.logoutBtn, dom.deleteAccountSubmit, dom.pioneerActivateBtn];
+    const buttons = [dom.loginSubmit, dom.registerSubmit, dom.logoutBtn, dom.deleteAccountSubmit];
     for (const btn of buttons) {
       if (!btn) continue;
       btn.disabled = active;
@@ -4297,9 +4343,16 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
    */
   function switchTab(tab) {
     if (state.loading) return;
-    // 先锋版只有登录：无注册/找回入口，这里仅保留清理态（兼容旧调用）。
-    if (dom.pioneerGate) dom.pioneerGate.classList.add('is-hidden');
-    if (dom.authTip) dom.authTip.textContent = '使用正式版账号登录；首次进入先锋版需邀请码激活。';
+    const isLogin = tab !== 'register';
+    dom.tabLogin.classList.toggle('is-active', isLogin);
+    dom.tabRegister.classList.toggle('is-active', !isLogin);
+    dom.tabLogin.setAttribute('aria-selected', String(isLogin));
+    dom.tabRegister.setAttribute('aria-selected', String(!isLogin));
+    dom.loginForm.classList.toggle('is-hidden', !isLogin);
+    dom.registerForm.classList.toggle('is-hidden', isLogin);
+    if (dom.authTip) dom.authTip.textContent = isLogin
+      ? '还没账号？切到「注册」，凭邮箱入坑。'
+      : '用户名和邮箱都不能撞，注册完直接开整。';
     touched.clear();
     clearAllFieldErrors();
     clearMessage();
@@ -5027,7 +5080,45 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
 
   /* ---------------- 事件绑定 ---------------- */
 
-  // 先锋版无注册/找回入口，tab 切换逻辑保留函数但不绑定。
+  dom.tabLogin.addEventListener('click', function () { switchTab('login'); });
+  dom.tabRegister.addEventListener('click', function () { switchTab('register'); });
+
+  // 注册提交（邮箱验证码 + 密保 + 协议）
+  if (dom.registerForm) {
+    dom.registerForm.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (state.loading) return;
+      clearMessage();
+      if (!validateForm('register')) return;
+      const agreeBox = el('regAgree');
+      if (!agreeBox || !agreeBox.checked) {
+        const errBox = el('regAgreeError');
+        if (errBox) errBox.textContent = '请先阅读并同意《用户协议》';
+        return;
+      }
+      setLoading(true, dom.registerSubmit);
+      try {
+        const data = await api('/api/register', {
+          method: 'POST',
+          body: {
+            username: el('regUsername').value.trim(),
+            email: el('regEmail').value.trim(),
+            password: el('regPassword').value,
+            code: el('regCode').value.trim(),
+            securityQuestion: el('regSecurityQ').value,
+            securityAnswer: el('regSecurityA').value.trim(),
+            agreementAccepted: true,
+          },
+        });
+        saveToken(data.token);
+        enterApp(data.user);
+      } catch (err) {
+        setMessage(dom.formMessage, err.message || '注册失败，请稍后重试', 'error');
+      } finally {
+        setLoading(false, dom.registerSubmit);
+      }
+    });
+  }
 
   for (const id of Object.keys(rules)) {
     const input = el(id);
@@ -5067,22 +5158,13 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
         body: {
           username: /** @type {HTMLInputElement} */ (el('loginUsername')).value.trim(),
           password: /** @type {HTMLInputElement} */ (el('loginPassword')).value,
-          client: 'pioneer', // 先锋版客户端：需要一次性邀请码资格
         },
       });
-      if (dom.pioneerGate) dom.pioneerGate.classList.add('is-hidden');
       saveToken(data.token);
       enterApp(data.user);
     } catch (err) {
-      // 首次登录先锋版需要邀请码：展开资格门，让用户填码激活。
       if (err && err.code === 'CLIENT_VERSION_INVALID') {
-        // 反作弊：客户端文件校验失败，醒目弹窗提示并阻止登录。
         setMessage(dom.formMessage, err.message || '您的客户端版本有问题，请更新后重试', 'error');
-        window.alert('您的客户端版本有问题，请更新后重试。');
-      } else if (err && err.code === 'PIONEER_INVITE_REQUIRED') {
-        if (dom.pioneerGate) dom.pioneerGate.classList.remove('is-hidden');
-        if (dom.pioneerCodeError) dom.pioneerCodeError.textContent = '';
-        setMessage(dom.formMessage, '该账号尚未获得先锋版资格，请在下方输入邀请码激活', 'error');
       } else {
         setMessage(dom.formMessage, err.message || '登录失败，请稍后重试', 'error');
       }
@@ -5091,39 +5173,6 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     }
   });
 
-  // 先锋版：邀请码「激活并登录」——免登录凭 用户名+密码+邀请码 激活资格，然后重新登录。
-  if (dom.pioneerActivateBtn) {
-    dom.pioneerActivateBtn.addEventListener('click', async function () {
-      if (state.loading) return;
-      const code = (dom.pioneerCode && dom.pioneerCode.value.trim()) || '';
-      if (!code) {
-        if (dom.pioneerCodeError) dom.pioneerCodeError.textContent = '请输入邀请码';
-        return;
-      }
-      const username = (el('loginUsername') && el('loginUsername').value.trim()) || '';
-      const password = (el('loginPassword') && el('loginPassword').value) || '';
-      if (!username || !password) {
-        if (dom.pioneerCodeError) dom.pioneerCodeError.textContent = '请先在上方填写用户名和密码';
-        return;
-      }
-      setLoading(true, dom.pioneerActivateBtn);
-      try {
-        await api('/api/pioneer/activate', {
-          method: 'POST',
-          body: { username, password, code },
-        });
-        if (dom.pioneerCodeError) dom.pioneerCodeError.textContent = '';
-        setMessage(dom.formMessage, '资格已激活，正在登录…', 'ok');
-        // 激活成功后重新提交登录（此时已具备资格，可通过先锋门槛）。
-        dom.loginForm.requestSubmit();
-      } catch (err) {
-        const msg = err && err.message ? err.message : '激活失败，请检查邀请码';
-        if (dom.pioneerCodeError) dom.pioneerCodeError.textContent = msg;
-      } finally {
-        setLoading(false, dom.pioneerActivateBtn);
-      }
-    });
-  }
 
 
   // 注销账号：输入账号密码，校验通过后永久删除自身账号并退回登录页。
@@ -5196,7 +5245,7 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     }
   }
 
-  const forgotBtn = el('forgotBtn'); // 先锋版已删除入口，保留弹窗逻辑但无触发点
+  const forgotBtn = el('forgotBtn');
   if (forgotBtn) forgotBtn.addEventListener('click', function () {
     el('forgotModal').classList.remove('is-hidden');
     setMessage(el('forgotMessage'), '', null);
@@ -5321,7 +5370,13 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
     }
   });
 
-  // 先锋版无注销账号入口（注销请到正式版）。
+  // 注销账号入口：复用设置弹窗里的注销流程
+  const quickDeleteBtn = el('quickDeleteBtn');
+  if (quickDeleteBtn) quickDeleteBtn.addEventListener('click', function () {
+    const m = el('settingsModal');
+    if (m) { m.classList.remove('is-hidden'); if (el('deleteAccountPanel')) el('deleteAccountPanel').classList.remove('is-hidden'); }
+    else window.alert('请在设置中注销账号');
+  });
 
   /** 退出登录：清除本地凭证并回到登录页（主页与教程共用）。 @returns {Promise<void>} */
   async function doLogout() {
@@ -6784,7 +6839,6 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       playFlashEl.className = 'game-play-flash';
       document.body.appendChild(playFlashEl);
     }
-    // 先锋版：玩家可见界面一律用中性人名，不暴露 isBot 身份。
     const who = play.playerName || '你';
     // 显示目标：优先用 isAttack + targetName，兼容旧快照（无 isAttack 但有 targetName）。
     const sub = play.targetName
@@ -6835,7 +6889,6 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
    * @returns {string} 已转义的战报文案。
    */
   function playLogText(play) {
-    // 先锋版：战报一律用中性人名，不标注人机。
     const who = escapeHtml(play.playerName || '玩家');
     const card = escapeHtml(play.cardName || cardInfo(play.cardId).name || '一张牌');
     let text = who + ' 使用「' + card + '」';
@@ -6860,7 +6913,6 @@ const AGREEMENT_CHECKBOX = '我已阅读并同意《用户协议》，知悉游�
       return plays.slice(-6).map(function (play) {
         let cls = 'game-log-play';
         if (play.damage > 0) cls += ' game-log-play-dmg';
-        // 先锋版：不再按 isBot 淡化战报，人机与真人显示一致。
         return '<span class="' + cls + '">' + playLogText(play) + '</span>';
       }).join('');
     }
